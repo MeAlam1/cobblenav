@@ -19,6 +19,7 @@
   "gui.cobblenav.client_config.option.max_cloud_velocity": "Max Cloud Velocity",
   "gui.cobblenav.client_config.option.enable_item_shaking": "Enable Item Shaking",
   "gui.cobblenav.client_config.option.enable_multiple_model_items": "Enable Multiple Model Items",
+  "gui.cobblenav.client_config.option.obscure_uncaught_pokemon": "Show Uncaught Pokémon as Silhouettes",
 
   "gui.cobblenav.server_config.option.hide_unknown_pokemon": "Hide Unknown Pokémon",
   "gui.cobblenav.server_config.option.hide_conditions_of_unknown_spawns": "Hide Conditions of Unknown Spawns",
@@ -186,7 +187,10 @@
   "gui.cobblenav.pokefinder.filter.label": "Pokémon Labels",
   "gui.cobblenav.pokefinder.filter.ev_yield": "EV Yield",
   "gui.cobblenav.pokefinder.filter.uncaught": "Uncaught Pokémon",
+  "gui.cobblenav.pokefinder.filter.size": "Pokémon Size (e.g. >1.2, 0.5-0.8)",
   "gui.cobblenav.pokefinder.uncaught": "Uncaught: %s%%",
+  "gui.cobblenav.pokefinder.ignore_owned": "Ignore owned & pastured Pokémon",
+  "gui.cobblenav.pokefinder.ignore_owned.description": "Hides Pokémon that belong to a player from the radar",
   "gui.cobblenav.pokefidner.ev_yield.hp": "HP",
   "gui.cobblenav.pokefidner.ev_yield.atk": "ATK",
   "gui.cobblenav.pokefidner.ev_yield.def": "DEF",

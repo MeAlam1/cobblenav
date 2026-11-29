@@ -141,10 +141,17 @@ class PokemonHerdSpawnResultData(
 		z: Float,
 		delta: Float,
 	) {
-		leaderRenderer.render(leaderPokemon, poseStack, x, y + 3, z + 100, delta)
-		leftPokemon?.let { herdRenderer.render(it, poseStack, x - 10, y + 3, z - 100, delta) }
-		rightPokemon?.let { herdRenderer.render(it, poseStack, x + 10, y + 3, z - 100, delta) }
+		leaderRenderer.render(leaderPokemon, poseStack, x, y + 3, z + 100, delta, obscured(leaderPokemon))
+		leftPokemon?.let { herdRenderer.render(it, poseStack, x - 10, y + 3, z - 100, delta, obscured(it)) }
+		rightPokemon?.let { herdRenderer.render(it, poseStack, x + 10, y + 3, z - 100, delta, obscured(it)) }
 	}
+
+	private fun knowledgeOf(pokemon: RenderablePokemon): PokedexEntryProgress? = allPokemon[pokemon]
+		?: allPokemon.entries.firstOrNull { (other, _) ->
+			other.species == pokemon.species && other.form == pokemon.form
+		}?.value
+
+	private fun obscured(pokemon: RenderablePokemon): Boolean = PokemonSpawnResultRenderer.shouldObscure(knowledgeOf(pokemon))
 
 	override fun encodeResultData(buffer: RegistryFriendlyByteBuf) {
 		leaderPokemon.saveToBuffer(buffer)
@@ -175,7 +182,7 @@ class PokemonHerdSpawnResultData(
 
 	override fun shouldRenderPlatform() = leaderRenderer.shouldRenderPlatform()
 
-	override fun shouldRenderPokeBall() = leaderRenderer.shouldRenderPlatform() && allPokemon.values.all { it == PokedexEntryProgress.OWNED }
+	override fun shouldRenderPokeBall() = leaderRenderer.shouldRenderPokeBall() && allPokemon.values.all { it == PokedexEntryProgress.OWNED }
 
 	override fun getRotation() = leaderRenderer.rotation
 

@@ -12,12 +12,17 @@ class LabelFilter(private var labels: List<String> = emptyList()) : EditableText
 
 	override val type = TYPE
 
+	override fun isActive(): Boolean = labels.isNotEmpty()
+
 	override fun test(pokemon: Pokemon): Boolean = labels.isEmpty() || labels.all { label ->
 		pokemon.form.labels.any { it.equals(label, true) }
 	}
 
 	override fun update(value: String) {
-		labels = value.split(",").map(String::trim)
+		labels = value
+			.split(",")
+			.map(String::trim)
+			.filter(String::isNotEmpty)
 		CobblenavClient.pokefinderSettings?.changed = true
 	}
 

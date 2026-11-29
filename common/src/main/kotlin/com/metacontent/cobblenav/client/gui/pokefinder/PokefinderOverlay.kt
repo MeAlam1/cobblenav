@@ -138,7 +138,7 @@ class PokefinderOverlay : Gui(Minecraft.getInstance()) {
 			val entities = minecraft.level?.getEntitiesOfClass(
 				PokemonEntity::class.java,
 				AABB.ofSize(pos, RADIUS, RADIUS, RADIUS),
-			) { settings.test(it.pokemon) } ?: listOf()
+			) { settings.test(it) } ?: listOf()
 
 			entities.renderPokemonDots(guiGraphics, x, y, WIDTH, HEIGHT, pos, player.rotationVector.y)
 		}

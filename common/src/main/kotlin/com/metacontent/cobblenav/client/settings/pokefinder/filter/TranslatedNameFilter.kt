@@ -12,6 +12,8 @@ class TranslatedNameFilter(private var names: List<String> = emptyList()) : Edit
 
 	override val type = TYPE
 
+	override fun isActive(): Boolean = names.isNotEmpty()
+
 	override fun test(pokemon: Pokemon): Boolean = names.isEmpty() || names.any {
 		it.equals(pokemon.getDisplayName().string, true)
 	}

@@ -224,6 +224,8 @@ object SpawnDataHelper {
 	}
 
 	fun reloadSpawnDetails() {
+		spawnDetailIds.clear()
+		spawnDetailIdBySpecies.clear()
 		CobblemonSpawnPools.WORLD_SPAWN_POOL.forEach { detail ->
 			spawnDetailIds.add(detail.id)
 			if (detail !is PokemonSpawnDetail) return@forEach
@@ -233,7 +235,16 @@ object SpawnDataHelper {
 		}
 	}
 
+	private var eventsSubscribed = false
+
 	fun onInit() {
+		if (eventsSubscribed) return
+		eventsSubscribed = true
+
+		CobblemonSpawnPools.WORLD_SPAWN_POOL.observable.subscribe {
+			reloadSpawnDetails()
+		}
+
 		CobblenavEvents.POKEMON_ENCOUNTERED.subscribe { (pokemon, player) ->
 			player?.catalogueDetailId(pokemon)
 		}

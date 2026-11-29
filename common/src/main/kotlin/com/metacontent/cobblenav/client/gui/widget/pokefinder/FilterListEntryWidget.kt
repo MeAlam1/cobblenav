@@ -66,6 +66,8 @@ class FilterListEntryWidget(
 		)
 	}
 
+	override fun getHeight(): Int = maxOf(HEIGHT, widget.height)
+
 	override fun setX(i: Int) {
 		widget.x += i - x
 		removeButton.x += i - x

@@ -1,5 +1,6 @@
 package com.metacontent.cobblenav.spawndata.resultdata
 
+import com.cobblemon.mod.common.api.pokedex.PokedexEntryProgress
 import com.cobblemon.mod.common.api.text.red
 import com.cobblemon.mod.common.client.render.models.blockbench.FloatingState
 import com.cobblemon.mod.common.entity.PoseType
@@ -15,12 +16,29 @@ import org.joml.Quaternionf
 import org.joml.Vector3f
 
 abstract class PokemonSpawnResultRenderer {
+	companion object {
+		/**
+		 * Whether a Pokémon with the given Pokédex [knowledge] should be drawn as a silhouette.
+		 * Only Pokémon the player has not caught yet are obscured.
+		 */
+		fun shouldObscure(knowledge: PokedexEntryProgress?): Boolean =
+			CobblenavClient.config.obscureUncaughtPokemon && knowledge != PokedexEntryProgress.OWNED
+	}
+
 	val state = FloatingState()
 	abstract val rotation: Vector3f
 	abstract val scale: Float
 	abstract val pose: PoseType
 
-	open fun render(pokemon: RenderablePokemon, poseStack: PoseStack, x: Float, y: Float, z: Float, delta: Float) {
+	open fun render(
+		pokemon: RenderablePokemon,
+		poseStack: PoseStack,
+		x: Float,
+		y: Float,
+		z: Float,
+		delta: Float,
+		obscured: Boolean = false,
+	) {
 		try {
 			drawPokemon(
 				poseStack = poseStack,
@@ -33,6 +51,7 @@ abstract class PokemonSpawnResultRenderer {
 				poseType = pose,
 				scale = scale,
 				rotation = Quaternionf().fromEulerXYZDegrees(rotation),
+				obscured = obscured,
 			)
 		} catch (e: Exception) {
 			val message =

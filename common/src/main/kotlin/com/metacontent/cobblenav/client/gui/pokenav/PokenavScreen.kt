@@ -15,6 +15,7 @@ import com.metacontent.cobblenav.os.PokenavOS
 import com.metacontent.cobblenav.utils.extensions.cobblenavScissor
 import com.metacontent.cobblenav.utils.extensions.drawBlurredArea
 import com.metacontent.cobblenav.utils.extensions.gui
+import com.mojang.blaze3d.systems.RenderSystem
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.gui.components.AbstractWidget
@@ -23,6 +24,7 @@ import net.minecraft.client.player.LocalPlayer
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.util.FastColor
+import org.lwjgl.opengl.GL11
 
 abstract class PokenavScreen(
 	val os: PokenavOS,
@@ -131,6 +133,8 @@ abstract class PokenavScreen(
 			renderOnFrontLayer(guiGraphics, mouseX, mouseY, delta)
 
 			if (blockWidgets) {
+				guiGraphics.flush()
+				RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX)
 				guiGraphics.fill(
 					screenX + VERTICAL_BORDER_DEPTH,
 					screenY + HORIZONTAL_BORDER_DEPTH,

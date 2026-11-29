@@ -39,8 +39,11 @@ class TextFieldWidget(
 			addWidget(it)
 		}
 
-	val value: String
+	var value: String
 		get() = editBox.value
+		set(value) {
+			editBox.value = value
+		}
 
 	override fun renderWidget(guiGraphics: GuiGraphics, i: Int, j: Int, f: Float) {
 		blitk(
