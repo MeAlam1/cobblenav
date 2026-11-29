@@ -238,7 +238,6 @@ object SpawnDataHelper {
 	private var eventsSubscribed = false
 
 	fun onInit() {
-		// Runs on every server start; in singleplayer this happens once per opened world, so only subscribe once.
 		if (eventsSubscribed) return
 		eventsSubscribed = true
 

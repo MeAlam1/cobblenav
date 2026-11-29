@@ -37,9 +37,6 @@ class LocationInfoWidget(
 		val translatedBiome = Component.translatable(biomeKey)
 		val hasTranslation = translatedBiome.string != biomeKey
 
-		// No HoverEvent is attached to the label on purpose: hover-event components were involved in a
-		// StackOverflowError (recursive Component#equals) on this screen with some mod combinations.
-		// The tooltip with the biome id is rendered manually below instead.
 		val biomeLabel = if (hasTranslation) translatedBiome else label("unknown_biome").red()
 
 		if (!hasTranslation) {

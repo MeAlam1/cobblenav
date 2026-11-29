@@ -48,7 +48,6 @@ class PokefinderSettings : Settings<PokefinderSettings>() {
 	}
 
 	fun test(entity: PokemonEntity): Boolean {
-		// Pastured Pokémon also carry their owner's UUID, so this covers both sent-out and pastured Pokémon.
 		if (ignoreOwnedPokemon && entity.ownerUUID != null) return false
 		return test(entity.pokemon)
 	}

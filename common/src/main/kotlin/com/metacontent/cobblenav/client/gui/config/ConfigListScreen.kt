@@ -22,7 +22,6 @@ class ConfigListScreen(private val parent: Screen?, private val entries: List<En
 				Entry(
 					label("edit.context", "Client Config"),
 				) { screenParent ->
-					// Edit the live instance so changes apply immediately instead of only after a restart
 					ConfigScreen(
 						CobblenavClient.config,
 						screenParent,

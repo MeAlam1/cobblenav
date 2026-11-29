@@ -133,9 +133,6 @@ abstract class PokenavScreen(
 			renderOnFrontLayer(guiGraphics, mouseX, mouseY, delta)
 
 			if (blockWidgets) {
-				// Everything behind the overlay (e.g. Pokémon models drawn at a high z) must not poke through the
-				// dimmed overlay or the widgets drawn on top of it, so flush pending draws and reset the depth buffer.
-				// The scissor test also applies to the clear, so only the screen area is affected.
 				guiGraphics.flush()
 				RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX)
 				guiGraphics.fill(
