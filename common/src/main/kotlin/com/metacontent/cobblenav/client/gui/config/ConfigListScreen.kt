@@ -1,8 +1,7 @@
 package com.metacontent.cobblenav.client.gui.config
 
-import com.metacontent.cobblenav.config.ClientCobblenavConfig
-import com.metacontent.cobblenav.config.CobblenavConfig
-import com.metacontent.cobblenav.config.Config
+import com.metacontent.cobblenav.CobbleNav
+import com.metacontent.cobblenav.client.CobblenavClient
 import com.metacontent.cobblenav.utils.I18nUtil.label
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.gui.components.Button
@@ -24,7 +23,7 @@ class ConfigListScreen(private val parent: Screen?, private val entries: List<En
 					label("edit.context", "Client Config"),
 				) { screenParent ->
 					ConfigScreen(
-						Config.load(ClientCobblenavConfig::class.java),
+						CobblenavClient.config,
 						screenParent,
 					)
 				},
@@ -32,7 +31,7 @@ class ConfigListScreen(private val parent: Screen?, private val entries: List<En
 					label("edit.context", "Server Config"),
 				) { screenParent ->
 					ConfigScreen(
-						Config.load(CobblenavConfig::class.java),
+						CobbleNav.config,
 						screenParent,
 					)
 				},

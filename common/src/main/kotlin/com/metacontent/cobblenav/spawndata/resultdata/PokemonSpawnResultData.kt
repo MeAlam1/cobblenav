@@ -140,7 +140,7 @@ class PokemonSpawnResultData(
 	}
 
 	override fun drawResult(poseStack: PoseStack, x: Float, y: Float, z: Float, delta: Float) {
-		renderer.render(pokemon, poseStack, x, y, z, delta)
+		renderer.render(pokemon, poseStack, x, y, z, delta, PokemonSpawnResultRenderer.shouldObscure(knowledge))
 	}
 
 	override fun encodeResultData(buffer: RegistryFriendlyByteBuf) {

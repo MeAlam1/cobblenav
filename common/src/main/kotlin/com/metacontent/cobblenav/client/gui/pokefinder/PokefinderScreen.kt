@@ -7,6 +7,7 @@ import com.cobblemon.mod.common.entity.pokemon.PokemonEntity
 import com.metacontent.cobblenav.api.generalresources.ColorRepository
 import com.metacontent.cobblenav.client.CobblenavClient
 import com.metacontent.cobblenav.client.gui.pokefinder.PokefinderOverlay.Companion.RADIUS
+import com.metacontent.cobblenav.client.gui.widget.button.CheckBox
 import com.metacontent.cobblenav.client.gui.widget.button.IconButton
 import com.metacontent.cobblenav.client.gui.widget.layout.TableView
 import com.metacontent.cobblenav.client.gui.widget.layout.scrollable.ScrollableView
@@ -16,6 +17,7 @@ import com.metacontent.cobblenav.client.settings.pokefinder.RadarFilterTypeRegis
 import com.metacontent.cobblenav.client.settings.pokefinder.filter.RadarFilter
 import com.metacontent.cobblenav.client.settings.pokefinder.type.LabelFilterType.createEntry
 import com.metacontent.cobblenav.client.settings.pokefinder.type.RadarFilterType
+import com.metacontent.cobblenav.utils.I18nUtil.label
 import com.metacontent.cobblenav.utils.extensions.gui
 import com.metacontent.cobblenav.utils.extensions.pushAndPop
 import net.minecraft.client.Minecraft
@@ -34,6 +36,7 @@ class PokefinderScreen : Screen(Component.literal("Pokefinder")) {
 		const val HEIGHT = 192
 		const val BORDER_WIDTH = 5
 		const val BUTTON_SIZE = 18
+		const val CHECK_BOX_SIZE = 8
 		const val WIDGET_WIDTH = 196
 		const val WIDGET_HEIGHT = 26
 		const val LINE_WIDTH = 185
@@ -66,6 +69,7 @@ class PokefinderScreen : Screen(Component.literal("Pokefinder")) {
 	private lateinit var scrollableView: ScrollableView
 	private lateinit var backButton: IconButton
 	private lateinit var clearButton: IconButton
+	private lateinit var ignoreOwnedCheckBox: CheckBox
 
 	private val settings = CobblenavClient.pokefinderSettings
 
@@ -109,8 +113,22 @@ class PokefinderScreen : Screen(Component.literal("Pokefinder")) {
 			verticalGap = 0f,
 			horizontalGap = 0f,
 		)
+		ignoreOwnedCheckBox = CheckBox(
+			x = 0,
+			y = 0,
+			width = CHECK_BOX_SIZE,
+			height = CHECK_BOX_SIZE,
+			texture = CheckBox.CHECK_BOX,
+			text = label("pokefinder.ignore_owned"),
+			textColor = color,
+			default = settings?.ignoreOwnedPokemon ?: false,
+		) {
+			settings?.ignoreOwnedPokemon = it.checked()
+		}
+
 		baseTable.add(filterTable)
 		baseTable.add(addButtonTable)
+		baseTable.add(ignoreOwnedCheckBox)
 
 		scrollableView = ScrollableView(
 			x = baseTable.x,
@@ -167,7 +185,7 @@ class PokefinderScreen : Screen(Component.literal("Pokefinder")) {
 			minecraft?.level?.getEntitiesOfClass(
 				PokemonEntity::class.java,
 				AABB.ofSize(pos, RADIUS, RADIUS, RADIUS),
-			) { settings.test(it.pokemon) }?.size ?: 0
+			) { settings.test(it) }?.size ?: 0
 		} else {
 			0
 		}
@@ -186,6 +204,9 @@ class PokefinderScreen : Screen(Component.literal("Pokefinder")) {
 				bottomText = it.type.displayedName
 				return@applyToAll
 			}
+		}
+		if (ignoreOwnedCheckBox.isHovered) {
+			bottomText = label("pokefinder.ignore_owned.description")
 		}
 		bottomText?.let {
 			drawScaledText(
