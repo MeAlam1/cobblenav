@@ -14,6 +14,8 @@ class PokemonPropertiesFilter(private var properties: PokemonProperties = Pokemo
 
 	override val type = TYPE
 
+	override val separator = ' '
+
 	override fun isActive(): Boolean = properties.originalString.isNotBlank()
 
 	override fun test(pokemon: Pokemon): Boolean = properties.matchesOnClient(pokemon)

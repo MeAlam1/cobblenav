@@ -6,6 +6,8 @@
 
 * Added a PokéFinder option to ignore owned and pastured Pokémon
 * Added the `obscure_uncaught_pokemon` client config option
+* Added a PokéFinder Size filter (e.g. `>1.2`, `<0.8`, `0.9-1.1`)
+* PokéFinder Name, Label, Properties and Size filters now show a dropdown of selectable values while editing
 
 ### Changes
 

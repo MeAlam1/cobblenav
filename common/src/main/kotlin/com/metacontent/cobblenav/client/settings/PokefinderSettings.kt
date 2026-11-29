@@ -42,13 +42,15 @@ class PokefinderSettings : Settings<PokefinderSettings>() {
 	 * Filters are combined with OR: a Pokémon is shown if it matches at least one active filter.
 	 * Without any active filter every Pokémon is shown.
 	 */
-	fun test(pokemon: Pokemon): Boolean {
-		val activeFilters = filters.filter { it.isActive() }
-		return activeFilters.isEmpty() || activeFilters.any { it.test(pokemon) }
-	}
+	fun test(pokemon: Pokemon): Boolean = matchesAnyActiveFilter { it.test(pokemon) }
 
 	fun test(entity: PokemonEntity): Boolean {
 		if (ignoreOwnedPokemon && entity.ownerUUID != null) return false
-		return test(entity.pokemon)
+		return matchesAnyActiveFilter { it.test(entity) }
+	}
+
+	private inline fun matchesAnyActiveFilter(test: (RadarFilter) -> Boolean): Boolean {
+		val activeFilters = filters.filter { it.isActive() }
+		return activeFilters.isEmpty() || activeFilters.any(test)
 	}
 }

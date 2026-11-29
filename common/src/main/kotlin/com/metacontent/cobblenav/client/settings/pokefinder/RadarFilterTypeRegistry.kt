@@ -21,5 +21,6 @@ object RadarFilterTypeRegistry {
 		register(LabelFilter.TYPE, LabelFilterType)
 		register(EvYieldFilter.TYPE, EvYieldFilterType)
 		register(UncaughtFilter.TYPE, UncaughtFilterType)
+		register(SizeFilter.TYPE, SizeFilterType)
 	}
 }
