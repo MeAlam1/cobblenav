@@ -17,6 +17,7 @@ class ClientCobblenavConfig : Config<ClientCobblenavConfig>() {
 	var maxCloudVelocity = 6
 	var enableItemShaking = true
 	var enableMultipleModelItems = true
+	var obscureUncaughtPokemon = true
 
 	override fun applyToLoadedConfig(default: ClientCobblenavConfig) {}
 
@@ -57,6 +58,12 @@ class ClientCobblenavConfig : Config<ClientCobblenavConfig>() {
 			"enable_multiple_model_items",
 			{ enableMultipleModelItems },
 			{ enableMultipleModelItems = it },
+			true,
+		),
+		ConfigOption.BooleanOption(
+			"obscure_uncaught_pokemon",
+			{ obscureUncaughtPokemon },
+			{ obscureUncaughtPokemon = it },
 			true,
 		),
 	)

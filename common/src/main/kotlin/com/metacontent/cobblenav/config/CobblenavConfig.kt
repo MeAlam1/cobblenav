@@ -33,7 +33,7 @@ class CobblenavConfig : Config<CobblenavConfig>() {
 		this.collectableConditions.removeIf { !collectors.keys.contains(it.key) }
 	}
 
-	fun collectorEnabled(collector: Collector<*>): Boolean = collectableConditions.contains(collector.name)
+	fun collectorEnabled(collector: Collector<*>): Boolean = collectableConditions[collector.name] == true
 
 	override fun options(): List<ConfigOption<*>> = listOf(
 		ConfigOption.BooleanOption("hide_unknown_pokemon", { hideUnknownPokemon }, { hideUnknownPokemon = it }, false),

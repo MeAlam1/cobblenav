@@ -1,7 +1,6 @@
 package com.metacontent.cobblenav.client.gui.widget.location
 
 import com.cobblemon.mod.common.api.gui.blitk
-import com.cobblemon.mod.common.api.text.onHover
 import com.cobblemon.mod.common.api.text.red
 import com.cobblemon.mod.common.client.gui.summary.widgets.SoundlessWidget
 import com.cobblemon.mod.common.client.render.drawScaledTextJustifiedRight
@@ -38,13 +37,10 @@ class LocationInfoWidget(
 		val translatedBiome = Component.translatable(biomeKey)
 		val hasTranslation = translatedBiome.string != biomeKey
 
-		val biomeLabel = if (hasTranslation) {
-			translatedBiome
-		} else {
-			label("unknown_biome")
-				.red()
-				.onHover(Component.literal(biomeResourceLocation.toString()))
-		}
+		// No HoverEvent is attached to the label on purpose: hover-event components were involved in a
+		// StackOverflowError (recursive Component#equals) on this screen with some mod combinations.
+		// The tooltip with the biome id is rendered manually below instead.
+		val biomeLabel = if (hasTranslation) translatedBiome else label("unknown_biome").red()
 
 		if (!hasTranslation) {
 			blitk(
@@ -77,9 +73,9 @@ class LocationInfoWidget(
 		)
 
 		if (ishHovered(i, j) && !hasTranslation) {
-			guiGraphics.renderComponentHoverEffect(
+			guiGraphics.renderTooltip(
 				Minecraft.getInstance().font,
-				biomeLabel.style,
+				Component.literal(biomeResourceLocation.toString()),
 				i - 100,
 				j + height + 10,
 			)

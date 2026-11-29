@@ -13,6 +13,8 @@ class EvYieldFilter(private var evYield: Set<Stats> = emptySet()) : RadarFilter 
 
 	override val type = TYPE
 
+	override fun isActive(): Boolean = evYield.isNotEmpty()
+
 	override fun test(pokemon: Pokemon): Boolean = pokemon.form.evYield
 		.filter { it.value > 0 }.keys
 		.containsAll(evYield)

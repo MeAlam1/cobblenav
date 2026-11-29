@@ -19,6 +19,7 @@ class CheckBox(
 	private val texture: ResourceLocation,
 	private val textOffset: Int = 2,
 	private val text: MutableComponent? = null,
+	private val textColor: Int = 0xFFFFFF,
 	default: Boolean = false,
 	afterClick: (CheckBox) -> Unit,
 ) : PokenavButton(x, y, width, height, text ?: Component.empty(), disabled, {
@@ -55,6 +56,7 @@ class CheckBox(
 				x = x + width + textOffset,
 				y = y + 1 * scale,
 				scale = scale,
+				colour = textColor,
 			)
 		}
 	}
