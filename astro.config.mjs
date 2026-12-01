@@ -41,6 +41,8 @@ export default defineConfig({
 					items: [
 						{ label: 'Introduction', slug: 'getting-started' },
 						{ label: 'Configuration', slug: 'configuration' },
+						{ label: 'Commands', slug: 'commands' },
+						{ label: 'Spawn Catalogue', slug: 'spawn-catalogue' },
 					]
 				},
 				{

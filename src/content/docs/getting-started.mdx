@@ -6,6 +6,7 @@ description: Getting started with the CobbleNav mod.
 import ModMeta from '~/components/ModMeta.astro';
 import ReadMore from '~/components/ReadMore.astro';
 import Deps from '~/components/Deps.astro';
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
 
 <ModMeta 
   minecraftVersion='1.21.1'
@@ -18,3 +19,50 @@ import Deps from '~/components/Deps.astro';
 <Deps cobblemon fabricApi />
 
 The Cobblenav mod is inspired by the item and related mechanics featured in the games Pokémon RSE and Pokémon ORAS. The mod adds a PokéNav that allows you to find out which Pokémon may appear in the area you are currently in, the chances of them appearing, and the factors that influence their appearance. The mod also allows you to track appearing Pokémon using a three-dimensional arrow or a radar item called PokéFinder. The mod is in active development, with new features added every month.
+
+## Installation
+
+1. Install [Cobblemon](https://modrinth.com/mod/cobblemon) **1.8.0 or newer** for Minecraft **1.21.1**.
+2. On Fabric, also install [Fabric API](https://modrinth.com/mod/fabric-api).
+3. Drop the CobbleNav jar for your loader into the `mods` folder.
+
+CobbleNav must be installed on **both the server and the client**.
+
+## Features at a glance
+
+<CardGrid>
+  <LinkCard
+    title="PokéNav"
+    description="See every Pokémon that can spawn around you, its exact chance, and the conditions behind it."
+    href="/item/pokenav/"
+  />
+  <LinkCard
+    title="PokéFinder"
+    description="A handheld radar that shows Pokémon around you as dots."
+    href="/item/pokefinder/"
+  />
+  <LinkCard
+    title="FishingNav"
+    description="Shows which Pokémon can bite at your fishing spot, split by bucket and adjusted for your rod, bait and lure."
+    href="/item/fishingnav/"
+  />
+  <LinkCard
+    title="Spawn Catalogue"
+    description="CobbleNav only reveals spawn conditions for spawns you have actually discovered."
+    href="/spawn-catalogue/"
+  />
+</CardGrid>
+
+## Your first PokéNav
+
+1. Craft a **PokéNav** (or find an **Old PokéNav** while fishing and repair it).
+2. Right-click with it in any hand. The **Location** screen opens and lists every Pokémon that can spawn around you in the selected bucket.
+3. Hover a Pokémon to see its spawn details, click it to open the full detail panel, or press the track icon to follow it with an arrow.
+
+<ReadMore>See the [PokéNav](/item/pokenav/) page for a full walkthrough of the interface.</ReadMore>
+
+## Where to go next
+
+- [Configuration](/configuration/): Server and client options, and the in-game config screen.
+- [Commands](/commands/): Managing a player's spawn catalogue.
+- [Addon Development](/addons/custom-biome-platforms/): Data packs, resource packs and the developer API.

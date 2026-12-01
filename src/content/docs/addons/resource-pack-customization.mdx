@@ -1,0 +1,99 @@
+---
+title: Resource Pack Customization
+description: Customizing dimension plates, clouds, colors and item models of the CobbleNav mod with a resource pack.
+sidebar:
+  order: 2
+prev: false
+next: false
+---
+
+Besides [biome platforms](/addons/custom-biome-platforms/), several other parts of CobbleNav's interface are loaded from resource pack JSON files. All of them are reloaded with <kbd>F3</kbd> + <kbd>T</kbd>.
+
+## Dimension plates
+
+The small plate drawn at the front of every spawn tile in the PokéNav depends on the dimension the player is in. Plates are defined in `assets/<namespace>/dimension_plates/`:
+
+```json title="assets/cobblenav/dimension_plates/overworld.json"
+{
+    "dimension": "minecraft:overworld",
+    "texture": "cobblenav:textures/gui/dimension_plates/overworld.png"
+}
+```
+
+| Field | Description |
+| --- | --- |
+| `dimension` | The dimension ID, e.g. `minecraft:the_nether` or a modded dimension. |
+| `texture` | Texture drawn over the spawn tile. |
+| `highlighting` | Optional [hover highlighting](/addons/custom-biome-platforms/#hover-highlighting) (`offset`, `texture`, `tintOffset`). |
+
+Dimensions without a plate use the overworld plate. FishingNav tiles have no plate.
+
+```json title="assets/mypack/dimension_plates/nether.json"
+{
+    "dimension": "minecraft:the_nether",
+    "texture": "mypack:textures/gui/dimension_plates/nether.png",
+    "highlighting": {
+        "tintOffset": 0.15
+    }
+}
+```
+
+## Clouds
+
+The clouds drifting across the sky of the [FishingNav](/item/fishingnav/) are picked randomly from the textures listed in `assets/<namespace>/clouds/`:
+
+```json title="assets/cobblenav/clouds/base_clouds.json"
+{
+    "ids": [
+        "cobblenav:textures/gui/fishing/cloud_1.png"
+    ]
+}
+```
+
+| Field | Description |
+| --- | --- |
+| `ids` | List of cloud textures to add. |
+| `replace` | Optional. If `true`, all clouds loaded before this file are removed first. |
+
+## Colors
+
+Some interface colors can be changed in `assets/<namespace>/cobblenav_colors/`. The file maps a color key to an **ARGB integer**:
+
+```json title="assets/mypack/cobblenav_colors/pokefinder.json"
+{
+    "mapping": {
+        "pokefinder_text": -16651425,
+        "pokefinder_background": -14339025
+    }
+}
+```
+
+| Key | Default | Used for |
+| --- | --- | --- |
+| `pokefinder_text` | `rgb(1, 235, 95)` | Coordinates, scale and version text on the PokéFinder radar |
+| `pokefinder_background` | `rgb(37, 52, 47)` | Pokémon names on the PokéFinder radar |
+
+:::tip
+Colors are signed 32-bit ARGB integers. For an opaque color, compute `0xFF000000 | 0xRRGGBB` and write the result as a signed decimal number, e.g. `0xFF01EB5F` → `-16651425`.
+:::
+
+## Item models
+
+Each CobbleNav item uses several models, which a resource pack can replace in `assets/cobblenav/models/item/`:
+
+| Model path | When it is used |
+| --- | --- |
+| `<item>` | Inventory and other GUI views. |
+| `model/<item>` | In hand (first and third person). |
+| `open/<item>` | GUI view while the item's screen is open. |
+| `model/open/<item>` | First-person view while the item's screen is open. |
+| `flicker/<item>` | GUI view while the item is signalling. |
+| `model/flicker/<item>` | First-person view while the item is signalling. |
+
+`<item>` is the item's ID path, e.g. `pokenav_item_red`, `pokefinder_item_blue` or `fishingnav_item`. Players can switch off everything except the base model with the client option [`enableMultipleModelItems`](/configuration/#enablemultiplemodelitems).
+
+The 3D tracking arrow shown at the bottom of the screen is the `track_arrow` item model.
+
+## Textures
+
+All other interface textures are located in `assets/cobblenav/textures/gui/` and can be replaced like any other texture. Keep the same image size as the original, since the layout of the screens depends on it.
