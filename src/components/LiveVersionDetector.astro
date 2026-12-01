@@ -18,7 +18,6 @@ try {
     if (response.ok) {
         const data = await response.json();
         if (Array.isArray(data) && data.length > 0) {
-            // Get the first (latest) version
             const latestVersion = data[0];
             initialVersion =
                 latestVersion.version_number ??
@@ -154,7 +153,6 @@ try {
         );
     };
 
-    // Re-run after client-side navigations as well as on the initial load.
     document.addEventListener("astro:page-load", updateLiveVersionDetectors);
     updateLiveVersionDetectors();
 </script>
