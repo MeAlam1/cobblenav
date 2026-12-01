@@ -60,8 +60,8 @@ fun drawPokemon(
 }
 
 fun GuiGraphics.drawBlurredArea(x1: Int, y1: Int, x2: Int, y2: Int, blur: Float = 1f, delta: Float) {
-	if (!CobblenavClient.config.enableBlurEffect) return
 	this.flush()
+	if (!CobblenavClient.config.enableBlurEffect) return
 	this.cobblenavScissor(x1, y1, x2, y2)
 	RenderSystem.disableDepthTest()
 	try {

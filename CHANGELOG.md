@@ -8,7 +8,7 @@
 
 ### Fixes
 
-* Fixed PokéNav screen elements disappearing when many HUD layers are registered on NeoForge (blur effect wrote to the depth buffer)
+* Fixed PokéNav screen elements disappearing when many HUD layers are registered on NeoForge (blur effect wrote to the depth buffer, and batched elements weren't flushed when the blur effect was disabled)
 
 ### Developer
 
