@@ -11,6 +11,7 @@ import com.metacontent.cobblenav.client.gui.pokenav.PokenavScreen
 import com.metacontent.cobblenav.duck.GameRendererDuck
 import com.metacontent.cobblenav.utils.RGB
 import com.metacontent.cobblenav.utils.cobblenavResource
+import com.mojang.blaze3d.systems.RenderSystem
 import com.mojang.blaze3d.vertex.PoseStack
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphics
@@ -60,10 +61,16 @@ fun drawPokemon(
 
 fun GuiGraphics.drawBlurredArea(x1: Int, y1: Int, x2: Int, y2: Int, blur: Float = 1f, delta: Float) {
 	if (!CobblenavClient.config.enableBlurEffect) return
+	this.flush()
 	this.cobblenavScissor(x1, y1, x2, y2)
-	Minecraft.getInstance().gameRenderer.processBlurEffect(blur, delta)
-	Minecraft.getInstance().mainRenderTarget.bindWrite(false)
-	this.disableScissor()
+	RenderSystem.disableDepthTest()
+	try {
+		Minecraft.getInstance().gameRenderer.processBlurEffect(blur, delta)
+	} finally {
+		Minecraft.getInstance().mainRenderTarget.bindWrite(false)
+		RenderSystem.enableDepthTest()
+		this.disableScissor()
+	}
 }
 
 fun GuiGraphics.cobblenavScissor(
