@@ -1,0 +1,56 @@
+---
+title: FishingNav
+description: Page about the FishingNav
+sidebar:
+  order: 3
+prev: false
+next: false
+---
+
+import RecipePicker from "~/components/RecipePicker.astro"
+
+A FishingNav is a waterproof companion to the [PokéNav](/item/pokenav/). It shows which [Pokémon](https://wiki.cobblemon.com/index.php/Pokémon) can bite at your fishing spot and how likely each one is, taking your Poké Rod, bait and lure into account.
+
+* **Item ID**: `cobblenav:fishingnav_item`
+* **Stack size**: 1
+
+## Obtaining
+
+### Crafting
+
+<RecipePicker collection="craftingRecipes" modId="cobblenav" recipeGlob="fishingnav" />
+
+The Electirizer and Upgrade may also be swapped (mirrored recipe).
+
+## Usage
+
+Right-click with the FishingNav to open it.
+
+:::tip[Using it together with a Poké Rod]
+When you are holding a [Poké Rod](https://wiki.cobblemon.com/index.php/Pok%C3%A9_Rod) in the other hand, right-clicking normally casts or reels in the rod. Hold <kbd>Shift</kbd> and right-click to open the FishingNav instead. This lets you check the spawns while your bobber is in the water.
+:::
+
+The FishingNav cannot be opened while a fish is already travelling towards your bobber, and it **closes automatically** as soon as a fish starts to approach, so you never miss a bite.
+
+### What is calculated
+
+The spawns are calculated at the position of your bobber (or at your own position if you are not fishing):
+
+* **While fishing**, the calculation uses the Poké Rod you cast with, including its bait, its Lure and Luck of the Sea levels, and its chance to hook a Pokémon instead of an item.
+* **While not fishing**, every Poké Rod in your inventory and off-hand is considered, and a base chance of 85% to hook a Pokémon is assumed.
+
+The percentages shown are the **real** chance of each Pokémon per bite: the chance of hooking a Pokémon, multiplied by the chance of its bucket, multiplied by its chance within that bucket.
+
+### Screen layout
+
+| Element | Description |
+| --- | --- |
+| **Sky panel** (top) | Shows the current time of day and weather with drifting clouds, plus the Poké Ball of your rod, your fishing line color and your bait item while you are fishing. |
+| **Bucket depths** | Each fishing bucket is drawn as a deeper layer of water: the deeper the layer, the rarer the bucket. Every layer lists the Pokémon that can bite from it. |
+| **Up / Down buttons** (left) | Jump to the previous or next bucket. |
+| **Refresh button** (left) | Recalculates the spawns, for example after changing bait. |
+| **Power button** (top left) | Closes the FishingNav. |
+
+Hovering a Pokémon shows its spawn tooltip; clicking it opens the same detail panel as on the PokéNav, including the bait, lure level, rod and rod type conditions. Conditions are only visible for spawns in your [Spawn Catalogue](/spawn-catalogue/).
+
+The number and speed of clouds can be changed with [`maxCloudNumber`](/configuration/#maxcloudnumber) and [`maxCloudVelocity`](/configuration/#maxcloudvelocity), and resource packs can add new cloud textures (see [Resource Pack Customization](/addons/resource-pack-customization/#clouds)).

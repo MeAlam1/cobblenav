@@ -1,0 +1,337 @@
+---
+title: Configuration
+description: This page contains information about the configuration of the CobbleNav mod.
+---
+
+CobbleNav has two configuration files, both created in `config/cobblenav/` on first launch:
+
+| File | Side | Purpose |
+| --- | --- | --- |
+| `server-config.json` | Server (or singleplayer world) | What players can see and how spawn information is gathered. |
+| `client-config.json` | Client | Visual options of the screens and overlays. |
+
+## In-game config screen
+
+Both files can also be edited in game. On **Fabric**, open the config screen through [Mod Menu](https://modrinth.com/mod/modmenu); on **NeoForge**, use the **Config** button in the Mods list. The screen offers **Edit Client Config** and **Edit Server Config**, and every option has a **Reset** button that restores its default.
+
+:::note
+The in-game server config edits the `server-config.json` of the game instance you are playing on, which is only useful in singleplayer. On a dedicated server, edit the file on the server directly. The [`collectableConditions`](#collectableconditions) and [`pokemonFeatureWeights`](#pokemonfeatureweights) sections are only available in the file, and changes to `collectableConditions` require a server restart.
+:::
+
+## Server Configuration
+
+```json title="config/cobblenav/server-config.json"
+{
+  "hideUnknownPokemon": false,
+  "hideConditionsOfUnknownSpawns": true,
+  "hideNaturalBlockConditions": true,
+  "percentageForKnownHerd": 0.5,
+  "syncLabelsWithClient": true,
+  "syncEvYieldWithClient": true,
+  "searchAreaWidth": 128.0,
+  "searchAreaHeight": 128.0,
+  "pokemonFeatureWeights": {
+    "shiny": 10.0,
+    "perfectIvsRates": {
+      "1": 1.0,
+      "2": 2.0,
+      "3": 3.0,
+      "4": 4.0,
+      "5": 5.0,
+      "6": 6.0
+    },
+    "hiddenAbility": 1.0,
+    "eggMove": 1.0
+  },
+  "collectableConditions": {
+    "biomes": true,
+    "moon_phase": true,
+    "under_open_sky": true,
+    "y_height": true,
+    "coordinates": true,
+    "light": true,
+    "sky_light": true,
+    "weather": true,
+    "time_range": true,
+    "structures": true,
+    "slime_chunk": true,
+    "fluid_surface": true,
+    "depth_surface": true,
+    "fluid_submerged": true,
+    "depth_submerged": true,
+    "bait": true,
+    "lure_level": true,
+    "rod": true,
+    "rod_type": true,
+    "area_type_block": true,
+    "grounded_type_block": true,
+    "seafloor_type_block": true,
+    "fishing_block": true
+  }
+}
+```
+
+### hideUnknownPokemon
+
+Determines whether Pokémon that the player has never seen (not registered in their Pokédex) are hidden from the PokéNav. Hidden Pokémon are shown as `???`.
+
+* **Type**: `boolean`
+* **Default**: `false`
+
+### hideConditionsOfUnknownSpawns
+
+Determines whether spawn conditions are hidden for spawn entries that are not in the player's [Spawn Catalogue](/spawn-catalogue/). Hidden conditions are replaced by *"Not Enough Knowledge"*.
+
+* **Type**: `boolean`
+* **Default**: `true`
+
+### hideNaturalBlockConditions
+
+Determines whether the very broad `natural` block tags are left out when listing the blocks a spawn needs nearby. Without this, many spawns would list hundreds of blocks.
+
+* **Type**: `boolean`
+* **Default**: `true`
+
+### percentageForKnownHerd
+
+Determines the fraction of a herd's members that must be registered in the player's Pokédex for the herd to count as known. Only relevant when [`hideUnknownPokemon`](#hideunknownpokemon) is enabled.
+
+* **Type**: `float`
+* **Range**: `0.0` – `1.0`
+* **Default**: `0.5`
+
+### syncLabelsWithClient
+
+Determines whether Pokémon labels are sent from the server to clients when they join. Required for the PokéFinder's [label filter](/item/pokefinder/#filters).
+
+* **Type**: `boolean`
+* **Default**: `true`
+
+### syncEvYieldWithClient
+
+Determines whether Pokémon EV yields are sent from the server to clients when they join. Required for the PokéFinder's [EV yield filter](/item/pokefinder/#filters).
+
+* **Type**: `boolean`
+* **Default**: `true`
+
+### searchAreaWidth
+
+Sets the horizontal size (in blocks) of the box around the player that the server searches when looking for a specific wild Pokémon to track.
+
+* **Type**: `float`
+* **Default**: `128.0`
+
+### searchAreaHeight
+
+Sets the vertical size (in blocks) of the box around the player that the server searches when looking for a specific wild Pokémon to track.
+
+* **Type**: `float`
+* **Default**: `128.0`
+
+### pokemonFeatureWeights
+
+Defines the weights used when the server picks the "best" Pokémon to track among several of the same species. Every Pokémon gets a rating equal to the sum of the weights of the features it has; the highest-rated (and, on ties, the nearest) one is chosen.
+
+* **Type**: `object`
+
+#### shiny
+
+Weight assigned to shiny Pokémon.
+
+* **Type**: `float`
+* **Default**: `10.0`
+
+#### perfectIvsRates
+
+Defines the weight assigned to Pokémon based on the number of perfect IVs they have.
+
+The keys represent the number of perfect IVs, from `1` to `6`.
+
+* **Type**: `object`
+
+| Perfect IVs | Default |
+| ----------: | ------: |
+|           1 |   `1.0` |
+|           2 |   `2.0` |
+|           3 |   `3.0` |
+|           4 |   `4.0` |
+|           5 |   `5.0` |
+|           6 |   `6.0` |
+
+#### hiddenAbility
+
+Weight assigned to Pokémon with a hidden ability.
+
+* **Type**: `float`
+* **Default**: `1.0`
+
+#### eggMove
+
+Weight assigned to Pokémon with an egg move.
+
+* **Type**: `float`
+* **Default**: `1.0`
+
+### collectableConditions
+
+Determines which spawn condition collectors are enabled. Disabled collectors will not contribute their respective conditions to Pokémon information. Use this to hide information you do not want players to see, for example exact `coordinates`.
+
+* **Type**: `object`
+
+Each available condition can be enabled or disabled independently. Entries are added and removed automatically when the config is loaded, so the list always matches the available collectors. Changes require a server restart.
+
+The `*_block` entries control the lists of blocks shown in the detail panel (blocks needed nearby, blocks to stand on, seafloor blocks and blocks needed near the bobber).
+
+| Condition             | Default |
+| --------------------- | ------: |
+| `biomes`              |  `true` |
+| `moon_phase`          |  `true` |
+| `under_open_sky`      |  `true` |
+| `y_height`            |  `true` |
+| `coordinates`         |  `true` |
+| `light`               |  `true` |
+| `sky_light`           |  `true` |
+| `weather`             |  `true` |
+| `time_range`          |  `true` |
+| `structures`          |  `true` |
+| `slime_chunk`         |  `true` |
+| `fluid_surface`       |  `true` |
+| `depth_surface`       |  `true` |
+| `fluid_submerged`     |  `true` |
+| `depth_submerged`     |  `true` |
+| `bait`                |  `true` |
+| `lure_level`          |  `true` |
+| `rod`                 |  `true` |
+| `rod_type`            |  `true` |
+| `area_type_block`     |  `true` |
+| `grounded_type_block` |  `true` |
+| `seafloor_type_block` |  `true` |
+| `fishing_block`       |  `true` |
+
+## Client Configuration
+
+```json title="config/cobblenav/client-config.json"
+{
+  "screenScale": 1.0,
+  "enableBlurEffect": true,
+  "sendErrorMessagesToChat": true,
+  "pokefinderScreenScale": 1.0,
+  "pokefinderOverlayScale": 1.0,
+  "pokefinderOverlayOffsetX": 10,
+  "pokefinderOverlayOffsetY": 10,
+  "enableDisplayOfNamesOnRadar": false,
+  "trackArrowYOffset": 80,
+  "maxCloudNumber": 8,
+  "maxCloudVelocity": 6,
+  "enableItemShaking": true,
+  "enableMultipleModelItems": true,
+  "obscureUncaughtPokemon": true
+}
+```
+
+### screenScale
+
+Multiplier for the scale of the CobbleNav user interface.
+
+* **Type**: `float`
+* **Default**: `1.0`
+
+### enableBlurEffect
+
+Determines whether blur effects are used in CobbleNav interfaces. Disable this if you experience visual glitches caused by mod conflicts.
+
+* **Type**: `boolean`
+* **Default**: `true`
+
+### sendErrorMessagesToChat
+
+Determines whether errors encountered while loading animation models are displayed in the in-game chat.
+
+* **Type**: `boolean`
+* **Default**: `true`
+
+### pokefinderScreenScale
+
+Multiplier for the scale of the PokéFinder screen.
+
+* **Type**: `float`
+* **Default**: `1.0`
+
+### pokefinderOverlayScale
+
+Multiplier for the scale of the PokéFinder overlay.
+
+* **Type**: `float`
+* **Default**: `1.0`
+
+### pokefinderOverlayOffsetX
+
+Horizontal offset of the PokéFinder overlay from the edge of the screen.
+
+* **Type**: `integer`
+* **Default**: `10`
+
+### pokefinderOverlayOffsetY
+
+Vertical offset of the PokéFinder overlay from the edge of the screen.
+
+* **Type**: `integer`
+* **Default**: `10`
+
+### enableDisplayOfNamesOnRadar
+
+Determines whether Pokémon names are displayed under the dots on the PokéFinder radar.
+
+* **Type**: `boolean`
+* **Default**: `false`
+
+### trackArrowYOffset
+
+Vertical offset of the tracking arrow from the bottom of the screen.
+
+* **Type**: `integer`
+* **Default**: `80`
+
+### maxCloudNumber
+
+Maximum number of clouds that can be displayed on the FishingNav screen.
+
+* **Type**: `integer`
+* **Default**: `8`
+
+### maxCloudVelocity
+
+Maximum velocity of clouds displayed on the FishingNav screen.
+
+* **Type**: `integer`
+* **Default**: `6`
+
+### enableItemShaking
+
+Determines whether CobbleNav items shake when they signal something, for example when the PokéFinder detects a matching Pokémon or new spawns are catalogued. The items still flicker when this is disabled.
+
+* **Type**: `boolean`
+* **Default**: `true`
+
+### enableMultipleModelItems
+
+Determines whether CobbleNav items use their separate in-hand, opened and flickering models. Disable this if another mod or resource pack conflicts with the item models.
+
+* **Type**: `boolean`
+* **Default**: `true`
+
+### obscureUncaughtPokemon
+
+Determines whether Pokémon you have not caught yet are drawn as black silhouettes in the PokéNav and FishingNav.
+
+* **Type**: `boolean`
+* **Default**: `true`
+
+## Client settings files
+
+Besides the config, the client stores its own UI state in `cobblenav/settings/` inside the game directory. These files are written automatically when you leave a world and normally do not need to be edited:
+
+| File | Contents |
+| --- | --- |
+| `pokenav.json` | The last selected bucket, sorting order and the *Apply Bucket Chance* checkbox of the PokéNav. |
+| `pokefinder.json` | Your PokéFinder filters and the *Ignore owned & pastured Pokémon* option. |

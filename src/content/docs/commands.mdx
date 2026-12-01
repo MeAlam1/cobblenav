@@ -1,0 +1,66 @@
+---
+title: Commands
+description: Commands added by the CobbleNav mod.
+---
+
+import Commands from '~/components/Commands.astro';
+
+CobbleNav adds the `/pokenav` command for managing players' [Spawn Catalogues](/spawn-catalogue/). All sub-commands require the same permission Cobblemon uses for its `/pokedex` command (`cobblemon.command.pokedex`), which by default means permission level 2 (operators).
+
+In every command, `<player>` is a player selector and can target several players at once, for example `@a`.
+
+<Commands commands={[
+  {
+    command: "/pokenav catalogue <player> list",
+    description: "Prints the IDs of every spawn entry in the player's catalogue.",
+    usage: "/pokenav catalogue Steve list",
+    permissionNode: "cobblemon.command.pokedex",
+    requiresOp: true,
+  },
+  {
+    command: "/pokenav catalogue <player> grant id <id>",
+    description: "Adds a single spawn entry to the player's catalogue. Only IDs of existing world spawn entries are accepted.",
+    usage: "/pokenav catalogue Steve grant id pikachu-1",
+    permissionNode: "cobblemon.command.pokedex",
+    requiresOp: true,
+  },
+  {
+    command: "/pokenav catalogue <player> grant species <species>",
+    description: "Adds every world spawn entry of the given species to the player's catalogue.",
+    usage: "/pokenav catalogue Steve grant species pikachu",
+    permissionNode: "cobblemon.command.pokedex",
+    requiresOp: true,
+  },
+  {
+    command: "/pokenav catalogue <player> grant all",
+    description: "Adds every world spawn entry to the player's catalogue, revealing all spawn conditions.",
+    usage: "/pokenav catalogue @a grant all",
+    permissionNode: "cobblemon.command.pokedex",
+    requiresOp: true,
+  },
+  {
+    command: "/pokenav catalogue <player> revoke id <id>",
+    description: "Removes a single spawn entry from the player's catalogue.",
+    usage: "/pokenav catalogue Steve revoke id pikachu-1",
+    permissionNode: "cobblemon.command.pokedex",
+    requiresOp: true,
+  },
+  {
+    command: "/pokenav catalogue <player> revoke species <species>",
+    description: "Removes every world spawn entry of the given species from the player's catalogue.",
+    usage: "/pokenav catalogue Steve revoke species pikachu",
+    permissionNode: "cobblemon.command.pokedex",
+    requiresOp: true,
+  },
+  {
+    command: "/pokenav catalogue <player> revoke all",
+    description: "Clears the player's catalogue completely.",
+    usage: "/pokenav catalogue Steve revoke all",
+    permissionNode: "cobblemon.command.pokedex",
+    requiresOp: true,
+  },
+]} />
+
+:::note
+`<species>` must match the species written in the spawn entries, usually the plain species name such as `pikachu`. Spawn entry IDs (for example `pikachu-1`) are shown in the **ID** line of a spawn's tooltip in the PokéNav. All sub-commands work on the spawn entries of Cobblemon's world spawn pool, including those added by data packs.
+:::

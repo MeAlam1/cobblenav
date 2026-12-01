@@ -1,0 +1,78 @@
+---
+title: PokéFinder
+description: Page about the PokéFinder
+sidebar:
+  order: 2
+prev: false
+next: false
+---
+
+import RecipePicker from "~/components/RecipePicker.astro"
+
+A PokéFinder is a handheld radar that shows [Pokémon](https://wiki.cobblemon.com/index.php/Pokémon) around you as dots on a small screen. Filters let you narrow the radar down to exactly the Pokémon you are hunting for.
+
+* **Item IDs**: `cobblenav:pokefinder_item_<color>` (`black`, `blue`, `green`, `pink`, `red`, `white`, `yellow`)
+* **Stack size**: 1
+* **Item tag**: `cobblenav:pokefinder`
+
+## Obtaining
+
+### Crafting
+
+Each PokéFinder color is crafted with four Apricorns of the matching color, a Compass, two Copper Ingots and an Electirizer.
+
+<RecipePicker collection="craftingRecipes" modId="cobblenav" recipeGlob="pokefinder/" cycleVariants />
+
+## Usage
+
+### Radar overlay
+
+While a PokéFinder is held in your **main hand or off-hand** and no screen is open, the radar overlay is drawn in the bottom corner of the screen (right corner for the main hand, left corner for the off-hand). It shows:
+
+* A **dot** for every loaded Pokémon within 64 blocks of you (horizontally and vertically) that passes your [filters](#filters). The radar rotates with your view direction.
+* A **compass** in the top-left corner.
+* Your current **X / Y / Z coordinates**.
+
+With [`enableDisplayOfNamesOnRadar`](/configuration/#enabledisplayofnamesonradar) enabled, each dot is labelled with the Pokémon's name. The overlay's size and position are controlled by [`pokefinderOverlayScale`](/configuration/#pokefinderoverlayscale), [`pokefinderOverlayOffsetX`](/configuration/#pokefinderoverlayoffsetx) and [`pokefinderOverlayOffsetY`](/configuration/#pokefinderoverlayoffsety).
+
+### Signal
+
+Whenever a Pokémon that matches your filters loads in near you, your PokéFinder **flickers and shakes** to signal it. This works even when the radar is not visible. The shake can be disabled with [`enableItemShaking`](/configuration/#enableitemshaking).
+
+### Filters
+
+Right-click with the PokéFinder to open its settings screen. If the PokéFinder is in your off-hand, your main hand must be empty. Use the buttons at the top to add filters, and the remove button on a filter to delete it. Filters are saved on your client and survive restarts (see [Client settings files](/configuration/#client-settings-files)).
+
+:::note
+Filters are combined with **OR**: a Pokémon is shown if it matches **at least one** active filter. With no active filters (or only empty ones), every Pokémon is shown.
+:::
+
+| Filter | What it matches | Example |
+| --- | --- | --- |
+| **Translated Pokémon Names** | The Pokémon's displayed name in your language. Separate several names with commas. Case-insensitive. | `Pikachu, Eevee` |
+| **Pokémon Properties** | A Cobblemon [Pokémon properties](https://wiki.cobblemon.com/index.php/Pok%C3%A9mon_Properties) string, the same format used by `/pokespawn`. | `shiny=yes`, `charmander level=5` |
+| **Pokémon Labels** | The Pokémon form's labels. All listed labels must be present. Separate labels with commas. | `legendary`, `gen1` |
+| **EV Yield** | Pokémon whose EV yield includes **all** selected stats (HP, ATK, DEF, SPA, SPD, SPE). | Select `SPE` to find Speed EV trainers |
+| **Uncaught Pokémon** | Pokémon whose form you have not caught yet according to your Pokédex. | – |
+| **Pokémon Size** | The Pokémon's size (scale modifier, where `1` is normal size). Separate several ranges with commas. | `>1.2`, `<=0.8`, `0.8-1.2`, `1.5` |
+
+The name, properties, label and size filters offer suggestions while typing; press <kbd>Tab</kbd> to accept a suggestion.
+
+Size filter syntax:
+
+| Syntax | Meaning |
+| --- | --- |
+| `0.8-1.2` | Between 0.8 and 1.2 (inclusive) |
+| `>1.2` / `>=1.2` | Bigger than / at least 1.2 |
+| `<0.8` / `<=0.8` | Smaller than / at most 0.8 |
+| `1.5` | Exactly 1.5 |
+
+:::caution
+The **Labels** and **EV Yield** filters need data from the server. They only work if the server has [`syncLabelsWithClient`](/configuration/#synclabelswithclient) and [`syncEvYieldWithClient`](/configuration/#syncevyieldwithclient) enabled (the default).
+:::
+
+#### Ignore owned & pastured Pokémon
+
+The checkbox at the bottom of the settings screen hides every Pokémon that belongs to a player, such as sent-out or pastured Pokémon, from the radar regardless of your filters.
+
+The size of the settings screen can be changed with [`pokefinderScreenScale`](/configuration/#pokefinderscreenscale).

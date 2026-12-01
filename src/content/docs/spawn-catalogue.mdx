@@ -1,0 +1,49 @@
+---
+title: Spawn Catalogue
+description: How CobbleNav decides which spawn information a player is allowed to see.
+---
+
+import ReadMore from '~/components/ReadMore.astro';
+
+CobbleNav does not reveal everything from the start. Every player has a personal **Spawn Catalogue**: a list of spawn entries (Cobblemon *spawn details*) they have discovered. The catalogue controls how much information the [PokéNav](/item/pokenav/) and [FishingNav](/item/fishingnav/) show for each spawn.
+
+## Discovering spawns
+
+A spawn entry is added to your catalogue when:
+
+* a Pokémon from that entry **spawns naturally around you** (your player caused the spawn),
+* a Pokémon from that entry **is fished up** with your Poké Rod, or
+* you **encounter** a Pokémon from that entry and it is registered in your Pokédex, for example by battling it or scanning it.
+
+CobbleNav remembers which spawn entry every wild Pokémon came from, so encountering one Pikachu only catalogues the specific spawn entry it came from, not every Pikachu spawn.
+
+When new entries are catalogued, your PokéNav **flickers** to let you know.
+
+## What the catalogue affects
+
+| Information | Not catalogued | Catalogued |
+| --- | --- | --- |
+| Pokémon, chance, bucket and weight | Shown | Shown |
+| Conditions and anti-conditions | *"Not Enough Knowledge"* ¹ | Shown |
+
+¹ Only when the server option [`hideConditionsOfUnknownSpawns`](/configuration/#hideconditionsofunknownspawns) is `true` (the default). Set it to `false` to always show all conditions.
+
+## Pokédex knowledge
+
+Independently of the catalogue, CobbleNav also uses your **Cobblemon Pokédex** to decide how a Pokémon is drawn:
+
+| Pokédex state | Display |
+| --- | --- |
+| Unknown (never seen) | Hidden as `???` if [`hideUnknownPokemon`](/configuration/#hideunknownpokemon) is enabled, otherwise drawn as a silhouette ² |
+| Seen / encountered | Drawn as a silhouette ² |
+| Caught | Fully drawn, with a Poké Ball icon |
+
+² Only while the client option [`obscureUncaughtPokemon`](/configuration/#obscureuncaughtpokemon) is enabled (the default).
+
+For **herds**, the herd counts as known once at least [`percentageForKnownHerd`](/configuration/#percentageforknownherd) of its members are known.
+
+## Storage
+
+Catalogues are stored by the server alongside Cobblemon's other player data and are saved automatically every two minutes. Server operators can view and edit any player's catalogue with the [`/pokenav catalogue`](/commands/) command.
+
+<ReadMore>Spawn entry IDs are the `id` values of Cobblemon spawn details, for example `pikachu-1`. You can find them in the spawn pool JSON files of Cobblemon and its add-ons, or in the **ID** line of a spawn's tooltip in the PokéNav.</ReadMore>

@@ -1,0 +1,137 @@
+---
+title: PokéNav
+description: Page about the PokéNav
+sidebar:
+  order: 1
+prev: false
+next: false
+---
+
+import ReadMore from "~/components/ReadMore.astro"
+import RecipePicker from "~/components/RecipePicker.astro"
+
+A PokéNav is an item that allows players to see specific information about [Pokémon](https://wiki.cobblemon.com/index.php/Pokémon) spawning near them: which Pokémon can appear, how likely each one is, and which conditions make it possible.
+
+* **Item ID**: `cobblenav:pokenav_item_base` (see [Variants](#variants) for the others)
+* **Stack size**: 1
+* **Item tag**: `cobblenav:pokenav`
+
+## Obtaining
+
+### Crafting
+
+<RecipePicker collection="craftingRecipes" modId="cobblenav" recipeId="pokenav_base" />
+
+The Electirizer and Upgrade may also be swapped (mirrored recipe).
+
+<ReadMore>See the [Variants](#variants) section for crafting recipes for the color variants and Gholdengo variant.</ReadMore>
+
+### Old PokéNav
+
+The **Old PokéNav** (`cobblenav:pokenav_item_old`) is a broken PokéNav that cannot be used on its own. It can be found as **fishing treasure**: whenever the fishing treasure loot table is rolled, there is an extra pool with a 5% chance of producing one.
+
+Repair it into a working PokéNav with a Diamond, two Copper Ingots and Redstone:
+
+<RecipePicker collection="craftingRecipes" modId="cobblenav" recipeId="pokenav_from_old" />
+
+### Wandering Trader
+
+The **Wanderer** variant (`cobblenav:pokenav_item_wanderer`) is sold by the Wandering Trader as a rare trade for **24 Emeralds** (one per trade). It cannot be crafted.
+
+## Usage
+
+Right-click with the PokéNav in either hand to open it. The PokéNav always opens on the **Location** screen.
+
+:::tip
+If you are currently tracking a Pokémon (see [Tracking](#tracking)), using the PokéNav stops tracking instead of opening the screen.
+:::
+
+### Location screen
+
+The Location screen lists every Pokémon that can spawn around you right now. It is calculated by the server using the same spawning zone Cobblemon uses for your natural spawns, so the list reflects your exact surroundings: biome, structures, time, weather, light, nearby blocks and so on.
+
+| Element | Description |
+| --- | --- |
+| **Bucket selector** (top left) | Switches between Cobblemon's spawn buckets (`common`, `uncommon`, `rare`, `ultra-rare`, …). Each bucket is loaded the first time you open it. |
+| **Sort button** | Toggles between ascending and descending order by spawn chance. |
+| **Refresh button** | Recalculates the spawns for the current bucket, for example after moving or after the time of day changed. |
+| **Location info** (top right) | Shows the biome you are standing in. |
+| **Spawn list** | One tile per spawn entry, showing the Pokémon on a [biome platform](/addons/custom-biome-platforms/) with its spawn chance underneath. |
+| **Support button** (bottom left) | Opens a short in-game explanation of the screen. |
+| **Apply Bucket Chance** checkbox | See [Spawn chances](#spawn-chances). |
+| **Radial menu** (bottom center) | Opens the PokéNav menu. The Location app and the power button (closes the PokéNav) are available; the Map and Contacts apps are not enabled yet. |
+
+If nothing can spawn at your position, the screen shows *"There doesn't seem to be anyone living here"*.
+
+Your selected bucket, sorting order and checkbox state are remembered between sessions (see [Client settings files](/configuration/#client-settings-files)).
+
+### Spawn chances
+
+Every tile displays a percentage:
+
+* With **Apply Bucket Chance unchecked**, the number is the chance that this Pokémon is chosen **when the selected bucket is rolled**. All chances in one bucket add up to 100%.
+* With **Apply Bucket Chance checked**, the number is multiplied by the chance of that bucket being rolled at all (including influences that change bucket weights), giving your **actual** chance for each spawn attempt.
+
+Chances below 0.01% are displayed as `<0.01%`.
+
+### Spawn tiles
+
+* **Hover** a tile to see a tooltip with the spawn information.
+* **Click** a tile to open the detail panel. Use the arrows in the panel to step through the other spawns in the list.
+* A small **Poké Ball** next to the Pokémon means you have already caught (owned) this Pokémon.
+* Pokémon you have not caught yet are drawn as **silhouettes**. This can be turned off with the client option [`obscureUncaughtPokemon`](/configuration/#obscureuncaughtpokemon).
+* **Herd** spawns show two members of the herd and are labelled *"&lt;Leader&gt; Herd"*.
+* If a Pokémon model fails to render (usually a resource pack conflict), a broken-model icon is shown instead. See [`sendErrorMessagesToChat`](/configuration/#senderrormessagestochat).
+
+The detail panel contains the following sections:
+
+| Section | Contents |
+| --- | --- |
+| **Result** | The Pokémon (or herd members), the level range, and other spawn result information. |
+| **Rarity** | The spawn's bucket and weight. |
+| **Conditions** | Every condition that must be met, such as biomes, structures, height, light, time, weather, moon phase, required blocks, fluid, bait and rod. |
+| **Anti-Conditions** | Conditions that must **not** be met for the Pokémon to spawn. |
+
+:::note
+Conditions are only shown for spawns that are in your [Spawn Catalogue](/spawn-catalogue/). For undiscovered spawns, the server shows *"Not Enough Knowledge"* instead (configurable via [`hideConditionsOfUnknownSpawns`](/configuration/#hideconditionsofunknownspawns)).
+:::
+
+### Tracking
+
+When a Pokémon from the list is currently loaded within roughly 64 blocks of you, a **track icon** appears in the corner of its tile. Clicking it closes the PokéNav and displays a 3D arrow at the bottom of your screen pointing at the nearest matching Pokémon, along with the distance in blocks.
+
+Tracking stops automatically when the Pokémon despawns, is caught, or unloads. Using the PokéNav again also stops tracking. Herd spawns cannot be tracked.
+
+The arrow's height can be changed with [`trackArrowYOffset`](/configuration/#trackarrowyoffset).
+
+### Using a PokéNav on a PokéSnack
+
+If you use the PokéNav while looking at a placed [PokéSnack](https://wiki.cobblemon.com/index.php/Pok%C3%A9_Snack), the Location screen shows the spawns of that **PokéSnack** instead of your natural spawns. The screen displays a *"PokéSnack effect taken into account!"* notification, and all chances use the PokéSnack spawner, its buckets and its seasonings.
+
+### Item animations
+
+While a PokéNav is open, the item in your hand switches to an "opened" model. In first person and in the inventory, the item also has a separate 3D in-hand model. These can be disabled with [`enableMultipleModelItems`](/configuration/#enablemultiplemodelitems).
+
+## Variants
+
+The PokéNav has several color variants, and a Gholdengo variant. The color variants can be crafted using any PokéNav and a dye of the desired color. The Gholdengo variant can be crafted by surrounding any PokéNav with Relic Coins and a Ghost Gem. All variants work exactly the same.
+
+Any dyed PokéNav (including the Gholdengo variant) can be turned back into a base PokéNav by placing it alone in a crafting grid.
+
+### Color Variants
+
+<RecipePicker collection="craftingRecipes" modId="cobblenav" recipeGlob="pokenav/" cycleVariants />
+
+### Gholdengo Variant
+
+<RecipePicker collection="craftingRecipes" modId="cobblenav" recipeId="pokenav_gholdengo" />
+
+### All variants
+
+| Variant | Item ID | Obtained by |
+| --- | --- | --- |
+| Base | `cobblenav:pokenav_item_base` | Crafting |
+| White, Light Gray, Gray, Black, Brown, Red, Orange, Yellow, Lime, Green, Cyan, Light Blue, Blue, Purple, Magenta, Pink | `cobblenav:pokenav_item_<color>` | Crafting with dye |
+| Gholdengo | `cobblenav:pokenav_item_gholdengo` | Crafting |
+| Wanderer | `cobblenav:pokenav_item_wanderer` | Wandering Trader |
+| Old PokéNav | `cobblenav:pokenav_item_old` | Fishing treasure (not usable, repair it) |
