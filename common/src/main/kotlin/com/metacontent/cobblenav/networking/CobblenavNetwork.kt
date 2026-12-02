@@ -40,6 +40,8 @@ object CobblenavNetwork {
 			PacketRegisterInfo(RequestFishingnavScreenInitDataPacket.ID, RequestFishingnavScreenInitDataPacket::decode, RequestFishingnavScreenInitDataHandler),
 		)
 
+		list.add(PacketRegisterInfo(SetContactSharingPacket.ID, SetContactSharingPacket::decode, SetContactSharingHandler))
+
 		return list
 	}
 }

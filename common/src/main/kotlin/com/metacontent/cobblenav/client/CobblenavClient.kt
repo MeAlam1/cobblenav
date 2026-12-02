@@ -16,6 +16,7 @@ import com.metacontent.cobblenav.client.settings.PokenavSettings
 import com.metacontent.cobblenav.config.ClientCobblenavConfig
 import com.metacontent.cobblenav.config.Config
 import com.metacontent.cobblenav.item.Pokefinder
+import com.metacontent.cobblenav.storage.client.ClientContactPlayerData
 import com.metacontent.cobblenav.storage.client.ClientSpawnDataCatalogue
 import net.minecraft.client.DeltaTracker
 import net.minecraft.client.Minecraft
@@ -32,6 +33,7 @@ object CobblenavClient {
 	val trackArrowOverlay: TrackArrowOverlay by lazy { TrackArrowOverlay() }
 
 	var spawnDataCatalogue = ClientSpawnDataCatalogue()
+	var contactData = ClientContactPlayerData()
 
 	fun init(implementation: ClientImplementation) {
 		config = Config.load(ClientCobblenavConfig::class.java)
