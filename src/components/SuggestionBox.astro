@@ -1,0 +1,93 @@
+---
+const FORM_ID = "1FAIpQLSfKmA3Ob7Qr66gccNCVpMsnH-VxpkPkeK9uLztAwWmAQIZaBA";
+const ENTRY = "entry.1456884336";
+---
+
+<form class="suggestion-box" data-action={`https://docs.google.com/forms/d/e/${FORM_ID}/formResponse`}
+      data-entry={ENTRY}>
+    <label for="suggestion-text"><strong>Got a suggestion?</strong> Ideas for the mod or these docs are welcome.</label>
+    <textarea id="suggestion-text" required maxlength="2000" rows="3" placeholder="Your suggestion…"></textarea>
+    <div class="row">
+        <button type="submit">Send</button>
+        <span class="status" role="status" aria-live="polite"></span>
+    </div>
+</form>
+
+<script>
+    for (const form of document.querySelectorAll<HTMLFormElement>(".suggestion-box")) {
+        const text = form.querySelector("textarea")!;
+        const button = form.querySelector("button")!;
+        const status = form.querySelector(".status")!;
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const value = text.value.trim();
+            if (!value) return;
+            button.disabled = true;
+            status.textContent = "Sending…";
+            try {
+                await fetch(form.dataset.action!, {
+                    method: "POST",
+                    mode: "no-cors",
+                    body: new URLSearchParams({[form.dataset.entry!]: value}),
+                });
+                text.value = "";
+                status.textContent = "Thanks! Your suggestion was sent.";
+            } catch {
+                status.textContent = "Couldn't send. Please try again.";
+            } finally {
+                button.disabled = false;
+            }
+        });
+    }
+</script>
+
+<style>
+    .suggestion-box {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        padding: 1rem;
+        border: 1px solid var(--sl-color-accent);
+        border-radius: 0.5rem;
+        background: var(--sl-color-accent-low);
+        font-size: var(--sl-text-sm);
+        color: var(--sl-color-white);
+    }
+
+    textarea {
+        width: 100%;
+        resize: vertical;
+        padding: 0.5rem;
+        border: 1px solid var(--sl-color-gray-5);
+        border-radius: 0.25rem;
+        background: var(--sl-color-black);
+        color: var(--sl-color-white);
+        font: inherit;
+    }
+
+    .row {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    button {
+        padding: 0.4rem 1.25rem;
+        border: 0;
+        border-radius: 999rem;
+        background: var(--sl-color-accent);
+        color: #fff;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    button:disabled {
+        opacity: 0.6;
+        cursor: wait;
+    }
+
+    .status {
+        color: var(--sl-color-gray-2);
+    }
+</style>

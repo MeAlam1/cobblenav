@@ -10,6 +10,7 @@ import config from "virtual:starlight/user-config";
 import { Icon } from "@astrojs/starlight/components";
 import CobblemonLogo from "~/assets/cobblemon.png";
 import { Image } from "astro:assets";
+import SuggestionBox from "~/components/SuggestionBox.astro";
 ---
 
 <footer class="sl-flex">
@@ -18,6 +19,7 @@ import { Image } from "astro:assets";
         <LastUpdated />
     </div>
     <Pagination />
+    <SuggestionBox />
 
     {
         config.credits && (
