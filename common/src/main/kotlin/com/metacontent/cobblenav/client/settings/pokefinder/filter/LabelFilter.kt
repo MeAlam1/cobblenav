@@ -3,6 +3,8 @@ package com.metacontent.cobblenav.client.settings.pokefinder.filter
 import com.cobblemon.mod.common.pokemon.Pokemon
 import com.metacontent.cobblenav.client.CobblenavClient
 import com.metacontent.cobblenav.utils.cobblenavResource
+import com.metacontent.cobblenav.utils.I18nUtil.label
+import net.minecraft.network.chat.Component
 import net.minecraft.resources.ResourceLocation
 
 class LabelFilter(private var labels: List<String> = emptyList()) : EditableTextFilter() {
@@ -27,4 +29,6 @@ class LabelFilter(private var labels: List<String> = emptyList()) : EditableText
 	}
 
 	override fun asString(): String = labels.joinToString()
+
+	override fun describe(): Component = label("pokefinder.chip.label", asString())
 }

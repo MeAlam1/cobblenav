@@ -22,6 +22,7 @@ object CobblenavNetwork {
 		list.add(PacketRegisterInfo(CloseFishingnavPacket.ID, CloseFishingnavPacket::decode, CloseFishingnavHandler))
 		list.add(PacketRegisterInfo(FishingMapPacket.ID, FishingMapPacket::decode, FishingMapHandler))
 		list.add(PacketRegisterInfo(FishingnavScreenInitDataPacket.ID, FishingnavScreenInitDataPacket::decode, FishingnavScreenInitDataHandler))
+		list.add(PacketRegisterInfo(NearbySpeciesPacket.ID, NearbySpeciesPacket::decode, NearbySpeciesHandler))
 
 		list.add(PacketRegisterInfo(LabelSyncPacket.ID, LabelSyncPacket::decode, DataRegistrySyncPacketHandler()))
 		list.add(PacketRegisterInfo(EvYieldSyncPacket.ID, EvYieldSyncPacket::decode, DataRegistrySyncPacketHandler()))
@@ -36,6 +37,7 @@ object CobblenavNetwork {
 		list.add(PacketRegisterInfo(RequestLocationScreenInitDataPacket.ID, RequestLocationScreenInitDataPacket::decode, RequestLocationScreenInitDataHandler))
 		list.add(PacketRegisterInfo(FindPokemonPacket.ID, FindPokemonPacket::decode, FindPokemonHandler))
 		list.add(PacketRegisterInfo(RequestFishingMapPacket.ID, RequestFishingMapPacket::decode, RequestFishingMapHandler))
+		list.add(PacketRegisterInfo(RequestNearbySpeciesPacket.ID, RequestNearbySpeciesPacket::decode, RequestNearbySpeciesHandler))
 		list.add(
 			PacketRegisterInfo(RequestFishingnavScreenInitDataPacket.ID, RequestFishingnavScreenInitDataPacket::decode, RequestFishingnavScreenInitDataHandler),
 		)

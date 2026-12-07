@@ -54,7 +54,7 @@ object RadarFilterAdapter : JsonSerializer<RadarFilter>, JsonDeserializer<RadarF
 
 		val typeId = typeName.asIdentifier()
 
-		val filterType = RadarFilterTypeRegistry.get(typeId)
+		val filterClass = RadarFilterTypeRegistry.get(typeId)
 			?: throw JsonParseException(
 				"Unknown filter type: $typeId",
 			)
@@ -63,7 +63,7 @@ object RadarFilterAdapter : JsonSerializer<RadarFilter>, JsonDeserializer<RadarF
 
 		return context.deserialize(
 			jsonObject,
-			filterType.filterClass,
+			filterClass,
 		)
 	}
 }

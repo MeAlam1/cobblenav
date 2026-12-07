@@ -1,257 +1,199 @@
 package com.metacontent.cobblenav.client.gui.pokefinder
 
-import com.cobblemon.mod.common.CobblemonSounds
-import com.cobblemon.mod.common.api.gui.blitk
-import com.cobblemon.mod.common.client.render.drawScaledText
 import com.cobblemon.mod.common.entity.pokemon.PokemonEntity
-import com.metacontent.cobblenav.api.generalresources.ColorRepository
+import com.metacontent.cobblenav.CobbleNav
 import com.metacontent.cobblenav.client.CobblenavClient
 import com.metacontent.cobblenav.client.gui.pokefinder.PokefinderOverlay.Companion.RADIUS
-import com.metacontent.cobblenav.client.gui.widget.button.CheckBox
+import com.metacontent.cobblenav.client.gui.pokenav.FishingnavScreen
+import com.metacontent.cobblenav.client.gui.pokenav.PokenavScreen
+import com.metacontent.cobblenav.client.gui.widget.StatusBarWidget
+import com.metacontent.cobblenav.client.gui.widget.TextFieldWidget
 import com.metacontent.cobblenav.client.gui.widget.button.IconButton
-import com.metacontent.cobblenav.client.gui.widget.layout.TableView
 import com.metacontent.cobblenav.client.gui.widget.layout.scrollable.ScrollableView
-import com.metacontent.cobblenav.client.gui.widget.pokefinder.AddFilterButton
-import com.metacontent.cobblenav.client.gui.widget.pokefinder.FilterListEntryWidget
-import com.metacontent.cobblenav.client.settings.pokefinder.RadarFilterTypeRegistry
-import com.metacontent.cobblenav.client.settings.pokefinder.filter.RadarFilter
-import com.metacontent.cobblenav.client.settings.pokefinder.type.LabelFilterType.createEntry
-import com.metacontent.cobblenav.client.settings.pokefinder.type.RadarFilterType
+import com.metacontent.cobblenav.client.gui.widget.pokefinder.SpeciesGridWidget
+import com.metacontent.cobblenav.client.gui.widget.pokefinder.ToggleButton
+import com.metacontent.cobblenav.client.gui.widget.pokefinder.TrackingBar
+import com.metacontent.cobblenav.client.gui.widget.pokefinder.TraitsPanel
+import com.metacontent.cobblenav.os.PokenavOS
 import com.metacontent.cobblenav.utils.I18nUtil.label
-import com.metacontent.cobblenav.utils.extensions.gui
-import com.metacontent.cobblenav.utils.extensions.pushAndPop
-import net.minecraft.client.Minecraft
+import com.metacontent.cobblenav.utils.extensions.fillWithOutline
 import net.minecraft.client.gui.GuiGraphics
-import net.minecraft.client.gui.components.AbstractWidget
-import net.minecraft.client.gui.screens.Screen
-import net.minecraft.client.player.LocalPlayer
 import net.minecraft.network.chat.Component
-import net.minecraft.network.chat.MutableComponent
+import net.minecraft.util.FastColor
 import net.minecraft.world.phys.AABB
-import org.joml.Vector3f
 
-class PokefinderScreen : Screen(Component.literal("Pokefinder")) {
+class PokefinderScreen : PokenavScreen(PokenavOS(CobbleNav.version), true, true, label("pokefinder")) {
 	companion object {
-		const val WIDTH = 288
-		const val HEIGHT = 192
-		const val BORDER_WIDTH = 5
-		const val BUTTON_SIZE = 18
-		const val CHECK_BOX_SIZE = 8
-		const val WIDGET_WIDTH = 196
-		const val WIDGET_HEIGHT = 26
-		const val LINE_WIDTH = 185
-		const val LINE_HEIGHT = 26
-		val BACKGROUND = gui("pokefinder/background")
-		val BACK = gui("pokefinder/back")
-		val CLEAR = gui("pokefinder/clear")
-		val FIELD = gui("pokefinder/text")
+		const val PADDING = 4
+		const val CONTROL_HEIGHT = 13
+		const val TOP = 20
+		const val BODY_TOP = 36
+		const val BODY_BOTTOM = 176
+		const val LEFT_WIDTH = 152
+		const val COLUMN_GAP = 8
+		const val MODE_WIDTH = 24
+		const val CLEAR_WIDTH = 36
+		const val SWITCH_OFF_SIZE = 15
 	}
 
-	val player: LocalPlayer? = Minecraft.getInstance().player
-
-	val color
-		get() = ColorRepository.get("pokefinder_text")
-	val bgColor
-		get() = ColorRepository.get("pokefinder_background")
-
-	init {
-		player?.playSound(CobblemonSounds.PC_ON, 0.1f, 2f)
-	}
-
-	val scale = CobblenavClient.config.pokefinderScreenScale
-
-	private var screenX = 0
-	private var screenY = 0
-
-	private lateinit var filterTable: TableView<FilterListEntryWidget>
-	private lateinit var addButtonTable: TableView<AddFilterButton>
-	private lateinit var baseTable: TableView<AbstractWidget>
-	private lateinit var scrollableView: ScrollableView
-	private lateinit var backButton: IconButton
-	private lateinit var clearButton: IconButton
-	private lateinit var ignoreOwnedCheckBox: CheckBox
+	override val color = FastColor.ARGB32.color(255, 44, 92, 124)
 
 	private val settings = CobblenavClient.pokefinderSettings
 
-	private var bottomText: Component? = null
+	private var innerX = 0
+	private var innerY = 0
 
-	override fun init() {
-		width = (width / scale).toInt()
-		height = (height / scale).toInt()
+	private lateinit var searchField: TextFieldWidget
+	private lateinit var grid: SpeciesGridWidget
+	private lateinit var traits: TraitsPanel
+	private lateinit var traitsView: ScrollableView
+	private lateinit var trackingBar: TrackingBar
 
-		screenX = (width - WIDTH) / 2
-		screenY = (height - HEIGHT) / 2
+	private var countedTick = Long.MIN_VALUE
+	private var matchCount = 0
 
-		filterTable = TableView(
-			x = 0,
-			y = 0,
-			width = 238,
-			columns = 1,
-			verticalGap = 6f,
-			horizontalGap = 0f,
-		)
-		settings?.getFilters()?.mapNotNull {
-			RadarFilterTypeRegistry.get(it.type)?.createEntry(this, it)
-		}?.let { filterTable.add(it) }
+	override fun initScreen() {
+		innerX = screenX + VERTICAL_BORDER_DEPTH
+		innerY = screenY + HORIZONTAL_BORDER_DEPTH
+		NearbySpecies.refresh()
 
-		addButtonTable = TableView(
-			x = 0,
-			y = 0,
-			width = 238,
-			columns = 5,
-			verticalGap = 6f,
-		)
-		RadarFilterTypeRegistry.types().map { AddFilterButton(this, it) }.let {
-			addButtonTable.add(it)
-		}
+		val leftX = innerX + PADDING
+		val rightX = leftX + LEFT_WIDTH + COLUMN_GAP
+		val rightWidth = innerX + SCREEN_WIDTH - PADDING - rightX
 
-		baseTable = TableView(
-			x = screenX + BORDER_WIDTH + 36,
-			y = screenY + BORDER_WIDTH + 16,
-			width = 238,
-			columns = 1,
-			verticalGap = 0f,
-			horizontalGap = 0f,
-		)
-		ignoreOwnedCheckBox = CheckBox(
-			x = 0,
-			y = 0,
-			width = CHECK_BOX_SIZE,
-			height = CHECK_BOX_SIZE,
-			texture = CheckBox.CHECK_BOX,
-			text = label("pokefinder.ignore_owned"),
-			textColor = color,
-			default = settings?.ignoreOwnedPokemon ?: false,
-		) {
-			settings?.ignoreOwnedPokemon = it.checked()
-		}
-
-		baseTable.add(filterTable)
-		baseTable.add(addButtonTable)
-		baseTable.add(ignoreOwnedCheckBox)
-
-		scrollableView = ScrollableView(
-			x = baseTable.x,
-			y = baseTable.y,
-			width = 241,
-			height = 150,
-			child = baseTable,
-		).also { addRenderableWidget(it) }
-
-		backButton = IconButton(
-			pX = screenX + BORDER_WIDTH + 1,
-			pY = screenY + HEIGHT - BORDER_WIDTH - 1 - BUTTON_SIZE,
-			pWidth = BUTTON_SIZE,
-			pHeight = BUTTON_SIZE,
+		IconButton(
+			pX = leftX - 1,
+			pY = innerY + 2,
+			pWidth = SWITCH_OFF_SIZE,
+			pHeight = SWITCH_OFF_SIZE,
+			texture = FishingnavScreen.SWITCH_OFF,
 			action = { onClose() },
-			texture = BACK,
-		).also { addRenderableWidget(it) }
-		clearButton = IconButton(
-			pX = screenX + BORDER_WIDTH + 1,
-			pY = screenY + BORDER_WIDTH + 1,
-			pWidth = BUTTON_SIZE,
-			pHeight = BUTTON_SIZE,
-			action = {
-				settings?.clearFilters()
-				filterTable.clear()
-			},
-			texture = CLEAR,
-		).also { addRenderableWidget(it) }
-	}
+		).also { addBlockableWidget(it) }
 
-	override fun render(guiGraphics: GuiGraphics, i: Int, j: Int, f: Float) {
-		guiGraphics.pose().pushAndPop(
-			scale = Vector3f(scale, scale, 1f),
+		grid = SpeciesGridWidget(leftX, innerY + BODY_TOP, LEFT_WIDTH, BODY_BOTTOM - BODY_TOP).also { addBlockableWidget(it) }
+
+		searchField = TextFieldWidget(
+			x = leftX,
+			y = innerY + TOP,
+			width = LEFT_WIDTH - 2 * MODE_WIDTH - 4,
+			height = CONTROL_HEIGHT,
+			lineWidth = LEFT_WIDTH - 2 * MODE_WIDTH - 10,
+			lineX = leftX + 3,
+			textColor = PokefinderUi.TEXT,
+			onChange = { grid.query = it },
+		).also { addBlockableWidget(it) }
+
+		ToggleButton(
+			width = MODE_WIDTH,
+			height = CONTROL_HEIGHT,
+			text = label("pokefinder.mode.all"),
+			hint = label("pokefinder.mode.all.description"),
+			selected = { settings?.nearbyOnly != true },
+		) { settings?.nearbyOnly = false }
+			.place(leftX + LEFT_WIDTH - 2 * MODE_WIDTH - 2, innerY + TOP)
+			.also { addBlockableWidget(it) }
+		ToggleButton(
+			width = MODE_WIDTH,
+			height = CONTROL_HEIGHT,
+			text = label("pokefinder.mode.nearby"),
+			hint = label("pokefinder.mode.nearby.description"),
+			selected = { settings?.nearbyOnly == true },
 		) {
-			val scaledMouseX = (i / scale).toInt()
-			val scaledMouseY = (j / scale).toInt()
-			super.render(guiGraphics, scaledMouseX, scaledMouseY, f)
+			settings?.nearbyOnly = true
+			NearbySpecies.refresh()
 		}
+			.place(leftX + LEFT_WIDTH - MODE_WIDTH, innerY + TOP)
+			.also { addBlockableWidget(it) }
+
+		traits = TraitsPanel(rightX, innerY + TOP, rightWidth - 5)
+		traitsView = ScrollableView(
+			x = rightX,
+			y = innerY + TOP,
+			width = rightWidth,
+			height = BODY_BOTTOM - TOP,
+			child = traits,
+		).also { addBlockableWidget(it) }
+
+		trackingBar = TrackingBar(leftX, innerY + BODY_BOTTOM + 6, SCREEN_WIDTH - 2 * PADDING - CLEAR_WIDTH - 4).also { addBlockableWidget(it) }
+
+		ToggleButton(
+			width = CLEAR_WIDTH,
+			height = TrackingBar.HEIGHT,
+			text = label("pokefinder.clear"),
+			hint = label("pokefinder.clear.description"),
+			selected = { false },
+		) { settings?.clearFilters() }
+			.place(innerX + SCREEN_WIDTH - PADDING - CLEAR_WIDTH, trackingBar.y)
+			.also { addBlockableWidget(it) }
+
+		StatusBarWidget(
+			screenX + WIDTH - VERTICAL_BORDER_DEPTH - StatusBarWidget.WIDTH - 2,
+			screenY + HEIGHT - HORIZONTAL_BORDER_DEPTH - StatusBarWidget.HEIGHT,
+		).also { addUnblockableWidget(it) }
 	}
 
-	override fun renderBackground(guiGraphics: GuiGraphics, i: Int, j: Int, f: Float) {
-		super.renderBackground(guiGraphics, i, j, f)
-		blitk(
-			matrixStack = guiGraphics.pose(),
-			texture = BACKGROUND,
-			x = screenX,
-			y = screenY,
-			width = WIDTH,
-			height = HEIGHT,
+	override fun renderOnBackLayer(guiGraphics: GuiGraphics, mouseX: Int, mouseY: Int, delta: Float) {
+		PokefinderUi.text(guiGraphics, label("pokefinder"), innerX + PADDING + SWITCH_OFF_SIZE + 4, innerY + 6, shadow = true)
+		val matches = label("pokefinder.matches", matchCount())
+		PokefinderUi.text(guiGraphics, matches, innerX + SCREEN_WIDTH - PADDING - font.width(matches), innerY + 6)
+
+		panel(guiGraphics, grid.x, grid.y, grid.width, grid.height)
+		panel(guiGraphics, traitsView.x, traitsView.y, traitsView.width, traitsView.height)
+	}
+
+	override fun renderOnFrontLayer(guiGraphics: GuiGraphics, mouseX: Int, mouseY: Int, delta: Float) {
+		if (searchField.value.isEmpty() && !searchField.isFocused) {
+			PokefinderUi.text(guiGraphics, label("pokefinder.search"), searchField.x + 3, searchField.y + 3, PokefinderUi.MUTED, searchField.width - 6, scale = 0.8f)
+		}
+
+		val hint: Component = grid.hovered?.let { label("pokefinder.hint.species", it.nationalPokedexNumber, it.translatedName) }
+			?: traits.takeIf { traitsView.isMouseOver(mouseX.toDouble(), mouseY.toDouble()) }?.hint(mouseX, mouseY)
+			?: label("pokefinder.hint.remove").takeIf { trackingBar.isOverChip(mouseX, mouseY) }
+			?: label("pokefinder.any_filter")
+		PokefinderUi.text(
+			guiGraphics,
+			hint,
+			innerX + PADDING,
+			innerY + SCREEN_HEIGHT - 9,
+			PokefinderUi.MUTED,
+			SCREEN_WIDTH - 2 * PADDING - StatusBarWidget.WIDTH - 6,
+			scale = 0.8f,
 		)
-
-		val pos = player?.position()
-		val entityNumber = if (pos != null && settings != null) {
-			minecraft?.level?.getEntitiesOfClass(
-				PokemonEntity::class.java,
-				AABB.ofSize(pos, RADIUS, RADIUS, RADIUS),
-			) { settings.test(it) }?.size ?: 0
-		} else {
-			0
-		}
-		drawScaledText(
-			context = guiGraphics,
-			text = Component.literal(entityNumber.toString().padStart(3, '0')),
-			x = screenX + BORDER_WIDTH + 14,
-			y = screenY + 86 + 7,
-			maxCharacterWidth = 17,
-			colour = color,
-			centered = true,
-		)
-
-		addButtonTable.applyToAll {
-			if (it.isHovered) {
-				bottomText = it.type.displayedName
-				return@applyToAll
-			}
-		}
-		if (ignoreOwnedCheckBox.isHovered) {
-			bottomText = label("pokefinder.ignore_owned.description")
-		}
-		bottomText?.let {
-			drawScaledText(
-				context = guiGraphics,
-				text = it as MutableComponent,
-				x = screenX + BORDER_WIDTH + 87,
-				y = screenY + BORDER_WIDTH + 171,
-				maxCharacterWidth = 186,
-				colour = color,
-			)
-		}
-		bottomText = null
 	}
 
-	fun createFilterOfType(type: RadarFilterType<out RadarFilter>) {
-		settings ?: return
-		val entry = type.createEntry(this)
-		settings.addFilter(entry.filter)
-		filterTable.add(entry)
+	private fun panel(guiGraphics: GuiGraphics, x: Int, y: Int, width: Int, height: Int) {
+		guiGraphics.fillWithOutline(x - 2, y - 2, x + width + 2, y + height + 2, PokefinderUi.PANEL, PokefinderUi.OUTLINE)
 	}
 
-	fun removeFilterListEntry(entry: FilterListEntryWidget) {
-		settings ?: return
-		settings.removeFilter(entry.filter)
-		filterTable.remove(entry)
+	private fun matchCount(): Int {
+		val level = minecraft?.level ?: return 0
+		if (level.gameTime == countedTick) return matchCount
+		countedTick = level.gameTime
+		val pos = player?.position() ?: return 0
+		matchCount = settings?.let { settings ->
+			level.getEntitiesOfClass(PokemonEntity::class.java, AABB.ofSize(pos, RADIUS, RADIUS, RADIUS)) { settings.test(it) }.size
+		} ?: 0
+		return matchCount
 	}
 
-	override fun isPauseScreen(): Boolean = false
+	override fun mouseClicked(d: Double, e: Double, i: Int): Boolean {
+		searchField.isFocused = false
+		traits.abilityField.isFocused = false
+		return super.mouseClicked(d, e, i)
+	}
 
-	override fun mouseClicked(d: Double, e: Double, i: Int): Boolean = super.mouseClicked(d / scale, e / scale, i)
+	override fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int): Boolean =
+		searchField.keyPressed(keyCode, scanCode, modifiers) ||
+			traits.abilityField.keyPressed(keyCode, scanCode, modifiers) ||
+			super.keyPressed(keyCode, scanCode, modifiers)
 
-	override fun mouseScrolled(d: Double, e: Double, f: Double, g: Double): Boolean = super.mouseScrolled(
-		d / scale,
-		e / scale,
-		f / scale,
-		g / scale,
-	)
+	override fun charTyped(codePoint: Char, modifiers: Int): Boolean {
+		searchField.charTyped(codePoint, modifiers)
+		traits.abilityField.charTyped(codePoint, modifiers)
+		return true
+	}
 
-	override fun mouseDragged(d: Double, e: Double, i: Int, f: Double, g: Double): Boolean = super.mouseDragged(
-		d / scale,
-		e / scale,
-		i,
-		f / scale,
-		g / scale,
-	)
-
-	override fun mouseReleased(d: Double, e: Double, i: Int): Boolean = super.mouseReleased(d / scale, e / scale, i)
+	override fun onScreenChange() {
+		settings?.pruneInactive()
+	}
 }

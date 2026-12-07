@@ -6,7 +6,6 @@ import com.cobblemon.mod.common.entity.PoseType
 import com.cobblemon.mod.common.pokemon.RenderablePokemon
 import com.cobblemon.mod.common.util.math.fromEulerXYZDegrees
 import com.metacontent.cobblenav.client.CobblenavClient
-import com.metacontent.cobblenav.client.gui.pokefinder.PokefinderScreen
 import com.metacontent.cobblenav.client.gui.pokenav.PokenavScreen
 import com.metacontent.cobblenav.duck.GameRendererDuck
 import com.metacontent.cobblenav.utils.RGB
@@ -81,7 +80,6 @@ fun GuiGraphics.cobblenavScissor(
 	scale: Float =
 		when (Minecraft.getInstance().screen) {
 			is PokenavScreen -> CobblenavClient.config.screenScale
-			is PokefinderScreen -> CobblenavClient.config.pokefinderScreenScale
 			else -> 1f
 		},
 ) = this.enableScissor(

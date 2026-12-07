@@ -1,10 +1,11 @@
 package com.metacontent.cobblenav.client.settings.pokefinder.filter
 
 import com.cobblemon.mod.common.pokemon.Pokemon
+import com.metacontent.cobblenav.utils.I18nUtil.label
 import com.metacontent.cobblenav.utils.cobblenavResource
+import net.minecraft.network.chat.Component
 import net.minecraft.resources.ResourceLocation
 
-// TODO: Unused
 class ShinyFilter : RadarFilter {
 	companion object {
 		val TYPE: ResourceLocation = cobblenavResource("shiny")
@@ -13,4 +14,6 @@ class ShinyFilter : RadarFilter {
 	override val type = TYPE
 
 	override fun test(pokemon: Pokemon): Boolean = pokemon.shiny
+
+	override fun describe(): Component = label("pokefinder.trait.shiny")
 }

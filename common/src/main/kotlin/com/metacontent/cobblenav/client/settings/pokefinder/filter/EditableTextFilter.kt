@@ -7,4 +7,6 @@ abstract class EditableTextFilter : RadarFilter {
 	abstract fun update(value: String)
 
 	abstract fun asString(): String
+
+	open fun isValid(): Boolean = true
 }
