@@ -18,7 +18,9 @@
 - Changed the track button on the Location screen to use the server's search area size instead of a fixed 128 blocks.
 - Changed the track button to ignore Pokémon owned by players.
 - Changed the radial menu to enable Location, Map and Contacts based on what the server allows.
-- Changed the Pokéfinder overlay to show the real installed mod version.
+- Changed the PokéFinder overlay to a new design that matches the PokéFinder screen. It has a round radar with compass letters, distance rings and a facing arrow. A side panel shows coordinates and the nearest match with its distance.
+- Changed PokéFinder radar dots: shiny Pokémon are pink, matches of your tracking are gold, and the nearest one is outlined. Pokémon outside the radar range stick to the edge.
+- Changed the PokéFinder overlay to show the real installed mod version.
 
 ### Fixes
 - Fixed a modified client being able to make the server load or generate chunks anywhere in the world.

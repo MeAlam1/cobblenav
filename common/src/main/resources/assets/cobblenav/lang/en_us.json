@@ -181,6 +181,10 @@
 
   "gui.cobblenav.pokemon_rendering_exception": "An exception occurred when trying to render %s. The cause could be a conflict between several resource packs that add %s or an outdated version of one. Make sure your resource packs do not contain any pokémon assets that are in another resource pack or in the main mod. If this does not work, report an exception.",
 
+  "gui.cobblenav.pokefinder.overlay.found": "%s found",
+  "gui.cobblenav.pokefinder.overlay.nearest": "NEAREST",
+  "gui.cobblenav.pokefinder.overlay.none": "Nothing nearby",
+  "gui.cobblenav.pokefinder.overlay.distance": "%s m away",
   "gui.cobblenav.pokefinder.search": "Search Pokémon...",
   "gui.cobblenav.pokefinder.mode.all": "All",
   "gui.cobblenav.pokefinder.mode.all.description": "Show every Pokémon",
