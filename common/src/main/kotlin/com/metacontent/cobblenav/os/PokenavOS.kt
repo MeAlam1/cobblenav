@@ -8,7 +8,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf
 class PokenavOS(
 	val version: String,
 	val canUseLocation: Boolean = false,
-	val canUseContacts: Boolean = false,
+	val canUseContacts: Boolean = true,
 	val canUseMap: Boolean = false,
 	val canUseFishingAid: Boolean = false,
 ) : Encodable {
