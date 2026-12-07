@@ -6,6 +6,7 @@ import com.cobblemon.mod.common.api.net.ServerNetworkPacketHandler
 import com.cobblemon.mod.common.entity.fishing.PokeRodFishingBobberEntity
 import com.metacontent.cobblenav.networking.packet.client.FishingnavScreenInitDataPacket
 import com.metacontent.cobblenav.networking.packet.server.RequestFishingnavScreenInitDataPacket
+import com.metacontent.cobblenav.utils.extensions.hasFishingnav
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.server.MinecraftServer
 import net.minecraft.server.level.ServerPlayer
@@ -14,6 +15,7 @@ import net.minecraft.world.item.ItemStack
 object RequestFishingnavScreenInitDataHandler : ServerNetworkPacketHandler<RequestFishingnavScreenInitDataPacket> {
 	override fun handle(packet: RequestFishingnavScreenInitDataPacket, server: MinecraftServer, player: ServerPlayer) {
 		server.execute {
+			if (!player.hasFishingnav()) return@execute
 			val buckets = Cobblemon.bestSpawner.config.fishingBuckets.keys.toList()
 			var pokeBall = ResourceLocation.withDefaultNamespace("air")
 			var lineColor = ""

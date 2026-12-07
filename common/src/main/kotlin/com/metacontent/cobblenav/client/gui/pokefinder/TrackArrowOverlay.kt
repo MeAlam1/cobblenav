@@ -8,7 +8,6 @@ import com.metacontent.cobblenav.utils.I18nUtil.label
 import com.metacontent.cobblenav.utils.extensions.pushAndPop
 import net.minecraft.client.DeltaTracker
 import net.minecraft.client.Minecraft
-import net.minecraft.client.gui.Gui
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.world.item.ItemDisplayContext
 import net.minecraft.world.item.ItemStack
@@ -19,7 +18,7 @@ import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.sqrt
 
-class TrackArrowOverlay : Gui(Minecraft.getInstance()) {
+class TrackArrowOverlay {
 	private val minecraft = Minecraft.getInstance()
 	private val offset = CobblenavClient.config.trackArrowYOffset
 	private val stack by lazy { ItemStack(CobbleNavItems.TRACK_ARROW) }
@@ -30,7 +29,7 @@ class TrackArrowOverlay : Gui(Minecraft.getInstance()) {
 			field = value
 		}
 
-	override fun render(guiGraphics: GuiGraphics, deltaTracker: DeltaTracker) {
+	fun render(guiGraphics: GuiGraphics, deltaTracker: DeltaTracker) {
 		if (!tracking) return
 
 		val entity = minecraft.level?.getEntity(entityId)

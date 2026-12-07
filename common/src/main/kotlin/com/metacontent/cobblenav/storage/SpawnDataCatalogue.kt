@@ -37,48 +37,42 @@ class SpawnDataCatalogue(override val uuid: UUID, spawnDetailIds: MutableSet<Str
 		fun executeAndSave(player: ServerPlayer, action: (SpawnDataCatalogue) -> Boolean): Boolean = executeAndSave(player.uuid, action)
 	}
 
-	private val player: ServerPlayer? by lazy { uuid.getPlayer() }
+	private val player: ServerPlayer?
+		get() = uuid.getPlayer()
 
 	fun catalogue(id: String): Boolean = spawnDetailIds.add(id).also {
-		if (it) {
-			onCatalogueUpdated()
-		}
+		if (it) sendDelta(added = setOf(id))
 	}
 
-	fun catalogue(ids: Iterable<String>): Boolean = spawnDetailIds.addAll(ids).also {
-		if (it) {
-			onCatalogueUpdated()
-		}
+	fun catalogue(ids: Iterable<String>): Boolean {
+		val added = ids.filterTo(mutableSetOf()) { spawnDetailIds.add(it) }
+		if (added.isNotEmpty()) sendDelta(added = added)
+		return added.isNotEmpty()
 	}
 
 	fun remove(id: String): Boolean = spawnDetailIds.remove(id).also {
-		if (it) {
-			onCatalogueUpdated()
-		}
+		if (it) sendDelta(removed = setOf(id))
 	}
 
-	fun remove(ids: Set<String>): Boolean = spawnDetailIds.removeAll(ids).also {
-		if (it) {
-			onCatalogueUpdated()
-		}
+	fun remove(ids: Iterable<String>): Boolean {
+		val removed = ids.filterTo(mutableSetOf()) { spawnDetailIds.remove(it) }
+		if (removed.isNotEmpty()) sendDelta(removed = removed)
+		return removed.isNotEmpty()
 	}
-
-	fun remove(ids: Iterable<String>): Boolean = remove(ids.toSet())
 
 	fun clear(): Boolean {
-		if (spawnDetailIds.isNotEmpty()) {
-			spawnDetailIds.clear()
-			onCatalogueUpdated()
-			return true
-		}
-		return false
+		if (spawnDetailIds.isEmpty()) return false
+		val removed = spawnDetailIds.toSet()
+		spawnDetailIds.clear()
+		sendDelta(removed = removed)
+		return true
 	}
 
-	private fun onCatalogueUpdated() {
+	private fun sendDelta(added: Set<String> = emptySet(), removed: Set<String> = emptySet()) {
 		player?.let {
 			SetClientPlayerDataPacket(
 				type = CobblenavDataStoreTypes.SPAWN_DATA,
-				playerData = toClientData(),
+				playerData = ClientSpawnDataCatalogue(added.toMutableSet(), removed),
 				isIncremental = true,
 			).sendToPlayer(it)
 		}

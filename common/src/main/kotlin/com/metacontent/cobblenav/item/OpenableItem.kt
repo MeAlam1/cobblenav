@@ -16,6 +16,4 @@ interface OpenableItem {
 	} else {
 		null
 	}
-
-	fun isOpened(stack: ItemStack): Boolean
 }

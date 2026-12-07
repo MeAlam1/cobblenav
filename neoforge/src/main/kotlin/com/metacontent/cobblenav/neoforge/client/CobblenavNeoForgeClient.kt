@@ -33,9 +33,10 @@ object CobblenavNeoForgeClient : ClientImplementation {
 
 	private fun onRegisterReloadListener(event: RegisterClientReloadListenersEvent) {
 		event.registerReloadListener { synchronizer, manager, prepareProfiler, applyProfiler, prepareExecutor, applyExecutor ->
-			return@registerReloadListener synchronizer.wait(Unit.INSTANCE).thenRun {
-				CobblenavClient.reloadAssets(manager)
-			}
+			return@registerReloadListener synchronizer.wait(Unit.INSTANCE).thenRunAsync(
+				{ CobblenavClient.reloadAssets(manager) },
+				applyExecutor,
+			)
 		}
 	}
 }

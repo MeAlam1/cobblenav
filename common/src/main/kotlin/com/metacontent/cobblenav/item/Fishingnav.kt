@@ -3,13 +3,11 @@ package com.metacontent.cobblenav.item
 import com.cobblemon.mod.common.api.tags.CobblemonItemTags
 import com.cobblemon.mod.common.api.text.gray
 import com.cobblemon.mod.common.entity.fishing.PokeRodFishingBobberEntity
-import com.metacontent.cobblenav.client.gui.pokenav.FishingnavScreen
 import com.metacontent.cobblenav.networking.packet.client.OpenFishingnavPacket
 import com.metacontent.cobblenav.os.PokenavOS
 import com.metacontent.cobblenav.utils.I18nUtil.item
 import com.metacontent.cobblenav.utils.cobblenavResource
 import com.metacontent.cobblenav.utils.extensions.isTraveling
-import net.minecraft.client.Minecraft
 import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.InteractionHand
@@ -61,6 +59,4 @@ class Fishingnav :
 		list.add(item("fishingnav_item.tooltip").gray())
 		super.appendHoverText(itemStack, tooltipContext, list, tooltipFlag)
 	}
-
-	override fun isOpened(stack: ItemStack) = Minecraft.getInstance().screen is FishingnavScreen
 }

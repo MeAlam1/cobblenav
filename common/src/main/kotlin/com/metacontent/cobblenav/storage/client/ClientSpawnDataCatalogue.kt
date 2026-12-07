@@ -11,14 +11,17 @@ import com.metacontent.cobblenav.storage.AbstractSpawnDataCatalogue
 import com.metacontent.cobblenav.storage.CobblenavDataStoreTypes
 import net.minecraft.network.RegistryFriendlyByteBuf
 
-class ClientSpawnDataCatalogue(spawnDetailIds: MutableSet<String> = mutableSetOf()) :
-	AbstractSpawnDataCatalogue(spawnDetailIds),
+class ClientSpawnDataCatalogue(
+	spawnDetailIds: MutableSet<String> = mutableSetOf(),
+	val removedIds: Set<String> = emptySet(),
+) : AbstractSpawnDataCatalogue(spawnDetailIds),
 	ClientInstancedPlayerData {
 	companion object {
 		fun decode(buffer: RegistryFriendlyByteBuf): SetClientPlayerDataPacket = SetClientPlayerDataPacket(
 			type = CobblenavDataStoreTypes.SPAWN_DATA,
 			playerData = ClientSpawnDataCatalogue(
 				spawnDetailIds = buffer.readList { it.readString() }.toMutableSet(),
+				removedIds = buffer.readList { it.readString() }.toSet(),
 			),
 		)
 
@@ -30,11 +33,13 @@ class ClientSpawnDataCatalogue(spawnDetailIds: MutableSet<String> = mutableSetOf
 
 		fun incrementalAfterDecode(data: ClientInstancedPlayerData) {
 			(data as? ClientSpawnDataCatalogue)?.let {
-				PokenavSignalManager.add(SPAWN_CATALOGUED_SIGNAL.copy())
-				val current = CobblenavClient.spawnDataCatalogue.spawnDetailIds
-				val updated = data.spawnDetailIds
-				CobblenavClient.spawnDataCatalogue.newlyCataloguedAmount += (updated.size - current.size).coerceAtLeast(0)
-				current.addAll(updated)
+				val catalogue = CobblenavClient.spawnDataCatalogue
+				catalogue.spawnDetailIds.removeAll(data.removedIds)
+				val added = data.spawnDetailIds.count { id -> catalogue.spawnDetailIds.add(id) }
+				if (added > 0) {
+					catalogue.newlyCataloguedAmount += added
+					PokenavSignalManager.add(SPAWN_CATALOGUED_SIGNAL.copy())
+				}
 			}
 		}
 	}
@@ -44,5 +49,6 @@ class ClientSpawnDataCatalogue(spawnDetailIds: MutableSet<String> = mutableSetOf
 
 	override fun encode(buf: RegistryFriendlyByteBuf) {
 		buf.writeCollection(spawnDetailIds) { b, s -> b.writeString(s) }
+		buf.writeCollection(removedIds) { b, s -> b.writeString(s) }
 	}
 }

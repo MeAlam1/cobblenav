@@ -12,7 +12,6 @@ import com.metacontent.cobblenav.utils.extensions.pushAndPop
 import com.mojang.blaze3d.vertex.PoseStack
 import net.minecraft.client.DeltaTracker
 import net.minecraft.client.Minecraft
-import net.minecraft.client.gui.Gui
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.network.chat.Component
 import net.minecraft.world.phys.AABB
@@ -23,13 +22,14 @@ import kotlin.math.floor
 import kotlin.math.round
 import kotlin.math.sin
 
-class PokefinderOverlay : Gui(Minecraft.getInstance()) {
+class PokefinderOverlay {
 	companion object {
 		const val WIDTH = 145
 		const val HEIGHT = 97
 		const val COMPASS_WIDTH = 25
 		const val COMPASS_HEIGHT = 25
 		const val COMPASS_SHEET_WIDTH = 200
+		const val COMPASS_FRAMES = 8
 		const val COMPASS_OFFSET = 15
 		const val RADIUS = 128.0
 		const val RADAR_SCALE = 0.55
@@ -57,8 +57,10 @@ class PokefinderOverlay : Gui(Minecraft.getInstance()) {
 	private val scale = CobblenavClient.config.pokefinderOverlayScale
 	private val offsetX = CobblenavClient.config.pokefinderOverlayOffsetX
 	private val offsetY = CobblenavClient.config.pokefinderOverlayOffsetY
+	private var cachedTick = Long.MIN_VALUE
+	private var cachedEntities = emptyList<PokemonEntity>()
 
-	override fun render(guiGraphics: GuiGraphics, deltaTracker: DeltaTracker) {
+	fun render(guiGraphics: GuiGraphics, deltaTracker: DeltaTracker) {
 		val settings = CobblenavClient.pokefinderSettings ?: return
 		val player = minecraft.player ?: return
 
@@ -125,7 +127,7 @@ class PokefinderOverlay : Gui(Minecraft.getInstance()) {
 			)
 			drawScaledText(
 				context = guiGraphics,
-				text = Component.literal("v.${CobbleNav.VERSION}"),
+				text = Component.literal("v.${CobbleNav.version}"),
 				x = x + VERSION_X,
 				y = y + VERSION_Y,
 				scale = TEXT_SCALE,
@@ -135,17 +137,21 @@ class PokefinderOverlay : Gui(Minecraft.getInstance()) {
 
 			renderCompass(poseStack, 180f - player.rotationVector.y, x, y)
 
-			val entities = minecraft.level?.getEntitiesOfClass(
-				PokemonEntity::class.java,
-				AABB.ofSize(pos, RADIUS, RADIUS, RADIUS),
-			) { settings.test(it) } ?: listOf()
+			val level = minecraft.level
+			if (level != null && level.gameTime != cachedTick) {
+				cachedTick = level.gameTime
+				cachedEntities = level.getEntitiesOfClass(
+					PokemonEntity::class.java,
+					AABB.ofSize(pos, RADIUS, RADIUS, RADIUS),
+				) { settings.test(it) }
+			}
 
-			entities.renderPokemonDots(guiGraphics, x, y, WIDTH, HEIGHT, pos, player.rotationVector.y)
+			cachedEntities.renderPokemonDots(guiGraphics, x, y, WIDTH, HEIGHT, pos, player.rotationVector.y)
 		}
 	}
 
 	private fun renderCompass(poseStack: PoseStack, rotation: Float, x: Int, y: Int) {
-		val frame = round((rotation % 360) / 45f).toInt()
+		val frame = round(((rotation % 360f + 360f) % 360f) / 45f).toInt() % COMPASS_FRAMES
 		blitk(
 			matrixStack = poseStack,
 			texture = COMPASS,
@@ -168,6 +174,7 @@ class PokefinderOverlay : Gui(Minecraft.getInstance()) {
 		rotation: Float,
 	) {
 		this.forEach {
+			if (it.isRemoved) return@forEach
 			val vec = center.vectorTo(it.position()).scale(RADAR_SCALE)
 			val angle = Math.toRadians(180.0 - rotation)
 			val dotX = x + width / 2 - DOT_SIZE / 2 + vec.x * cos(angle) - vec.z * sin(angle)

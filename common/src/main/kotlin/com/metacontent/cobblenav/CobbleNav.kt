@@ -19,6 +19,7 @@ import com.metacontent.cobblenav.api.platform.BiomePlatforms
 import com.metacontent.cobblenav.config.CobblenavConfig
 import com.metacontent.cobblenav.config.Config
 import com.metacontent.cobblenav.event.CobblenavEvents
+import com.metacontent.cobblenav.networking.RequestLimiter
 import com.metacontent.cobblenav.networking.packet.client.CloseFishingnavPacket
 import com.metacontent.cobblenav.networking.packet.client.EvYieldDataEntry
 import com.metacontent.cobblenav.networking.packet.client.EvYieldSyncPacket
@@ -43,7 +44,8 @@ import org.slf4j.LoggerFactory
 
 object CobbleNav {
 	const val MOD_ID = "cobblenav"
-	const val VERSION = "2.4.2"
+	val version: String
+		get() = implementation.modVersion
 	val LOGGER: Logger = LoggerFactory.getLogger(MOD_ID)
 
 	lateinit var config: CobblenavConfig
@@ -64,6 +66,7 @@ object CobbleNav {
 
 		CobblemonEvents.BATTLE_VICTORY.subscribe { ContactPlayerData.onBattleVictory(it) }
 		CobblenavMoLang.init()
+		RequestLimiter.init()
 
 		CobblenavEvents.FISH_TRAVEL_STARTED.subscribe { event ->
 			CloseFishingnavPacket().sendToPlayer(event.player)

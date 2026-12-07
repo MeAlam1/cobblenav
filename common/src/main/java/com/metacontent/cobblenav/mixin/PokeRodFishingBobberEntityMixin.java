@@ -8,6 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -18,8 +19,17 @@ public abstract class PokeRodFishingBobberEntityMixin implements PokeRodFishingB
 	@Shadow
 	private int fishTravelCountdown;
 
-	@Inject(method = "tickFishingLogic", at = @At(value = "FIELD", target = "Lcom/cobblemon/mod/common/entity/fishing/PokeRodFishingBobberEntity;fishTravelCountdown:I", ordinal = 7))
-	protected void injectTick(BlockPos pos, CallbackInfo ci) {
+	@Unique
+	private int cobblenav$travelCountdownBeforeTick;
+
+	@Inject(method = "tickFishingLogic", at = @At("HEAD"))
+	protected void rememberTravelCountdown(BlockPos pos, CallbackInfo ci) {
+		cobblenav$travelCountdownBeforeTick = fishTravelCountdown;
+	}
+
+	@Inject(method = "tickFishingLogic", at = @At("RETURN"))
+	protected void detectTravelStart(BlockPos pos, CallbackInfo ci) {
+		if (cobblenav$travelCountdownBeforeTick > 0 || fishTravelCountdown <= 0) return;
 		if (((PokeRodFishingBobberEntity) (Object) this).getPlayerOwner() instanceof ServerPlayer player) {
 			CobblenavEvents.INSTANCE.getFISH_TRAVEL_STARTED().emit(new FishTravelStartedEvent(player));
 		}

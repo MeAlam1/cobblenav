@@ -15,8 +15,15 @@ import com.metacontent.cobblenav.client.settings.PokefinderSettings
 import com.metacontent.cobblenav.client.settings.PokenavSettings
 import com.metacontent.cobblenav.config.ClientCobblenavConfig
 import com.metacontent.cobblenav.config.Config
+import com.metacontent.cobblenav.ClientBridge
+import com.metacontent.cobblenav.client.gui.pokefinder.PokefinderScreen
+import com.metacontent.cobblenav.client.gui.pokenav.FishingnavScreen
+import com.metacontent.cobblenav.client.gui.pokenav.PokenavScreen
+import com.metacontent.cobblenav.item.Fishingnav
 import com.metacontent.cobblenav.item.Pokefinder
 import com.metacontent.cobblenav.storage.client.ClientContactPlayerData
+import com.metacontent.cobblenav.item.Pokenav
+import net.minecraft.world.item.Item
 import com.metacontent.cobblenav.storage.client.ClientSpawnDataCatalogue
 import net.minecraft.client.DeltaTracker
 import net.minecraft.client.Minecraft
@@ -38,6 +45,7 @@ object CobblenavClient {
 	fun init(implementation: ClientImplementation) {
 		config = Config.load(ClientCobblenavConfig::class.java)
 		this.implementation = implementation
+		ClientBridge.openPokefinderScreen = { Minecraft.getInstance().setScreen(PokefinderScreen()) }
 		PlatformEvents.CLIENT_PLAYER_LOGIN.subscribe {
 			pokenavSettings =
 				settingsManager.load(PokenavSettings.NAME, PokenavSettings::class.java) as PokenavSettings
@@ -54,8 +62,21 @@ object CobblenavClient {
 		}
 
 		PlatformEvents.CLIENT_ENTITY_LOAD.subscribe { (entity, _) ->
-			if (entity !is PokemonEntity || pokefinderSettings?.test(entity) != true) return@subscribe
+			if (entity !is PokemonEntity) return@subscribe
+			val settings = pokefinderSettings ?: return@subscribe
+			if (!settings.hasActiveFilters() || !settings.test(entity)) return@subscribe
+			if (Minecraft.getInstance().player?.inventory?.contains { it.item is Pokefinder } != true) return@subscribe
 			PokenavSignalManager.add(POKEMON_APPEARED_SIGNAL.copy())
+		}
+	}
+
+	fun isOpened(item: Item): Boolean {
+		val screen = Minecraft.getInstance().screen ?: return false
+		return when (item) {
+			is Fishingnav -> screen is FishingnavScreen
+			is Pokefinder -> screen is PokefinderScreen
+			is Pokenav -> screen is PokenavScreen && screen !is FishingnavScreen
+			else -> false
 		}
 	}
 

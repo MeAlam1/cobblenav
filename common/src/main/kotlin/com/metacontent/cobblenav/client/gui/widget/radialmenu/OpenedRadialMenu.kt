@@ -40,20 +40,21 @@ class OpenedRadialMenu(
 				pHeight = 16,
 				action = { statefulWidget.pokenavScreen.changeScreen(MapScreen(os)) },
 				texture = MAP,
-				disabled = true,
+				disabled = !os.canUseMap,
 			),
 			IconButton(
 				pWidth = 16,
 				pHeight = 16,
 				action = { statefulWidget.pokenavScreen.changeScreen(LocationScreen(os)) },
 				texture = LOCATION,
+				disabled = !os.canUseLocation,
 			),
 			IconButton(
 				pWidth = 16,
 				pHeight = 16,
 				action = { statefulWidget.pokenavScreen.changeScreen(ContactsScreen(os)) },
 				texture = CONTACTS,
-				disabled = true,
+				disabled = !os.canUseContacts,
 			),
 			IconButton(
 				pWidth = 16,

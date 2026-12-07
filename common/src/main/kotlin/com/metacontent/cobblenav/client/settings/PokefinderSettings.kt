@@ -49,8 +49,8 @@ class PokefinderSettings : Settings<PokefinderSettings>() {
 		return matchesAnyActiveFilter { it.test(entity) }
 	}
 
-	private inline fun matchesAnyActiveFilter(test: (RadarFilter) -> Boolean): Boolean {
-		val activeFilters = filters.filter { it.isActive() }
-		return activeFilters.isEmpty() || activeFilters.any(test)
-	}
+	fun hasActiveFilters(): Boolean = filters.any { it.isActive() }
+
+	private inline fun matchesAnyActiveFilter(test: (RadarFilter) -> Boolean): Boolean =
+		!hasActiveFilters() || filters.any { it.isActive() && test(it) }
 }
