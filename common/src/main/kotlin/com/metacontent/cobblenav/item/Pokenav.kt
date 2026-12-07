@@ -65,5 +65,4 @@ class Pokenav(private val model: PokenavModelType) :
 	) {
 		list.add(item("pokenav_item.${model.modelName}").withStyle(ChatFormatting.GRAY))
 	}
-
 }

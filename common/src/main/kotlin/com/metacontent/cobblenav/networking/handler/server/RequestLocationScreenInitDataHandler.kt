@@ -2,9 +2,9 @@ package com.metacontent.cobblenav.networking.handler.server
 
 import com.cobblemon.mod.common.Cobblemon
 import com.cobblemon.mod.common.api.net.ServerNetworkPacketHandler
+import com.metacontent.cobblenav.CobbleNav
 import com.metacontent.cobblenav.networking.packet.client.LocationScreenInitDataPacket
 import com.metacontent.cobblenav.networking.packet.server.RequestLocationScreenInitDataPacket
-import com.metacontent.cobblenav.CobbleNav
 import com.metacontent.cobblenav.utils.extensions.hasPokenav
 import net.minecraft.server.MinecraftServer
 import net.minecraft.server.level.ServerPlayer

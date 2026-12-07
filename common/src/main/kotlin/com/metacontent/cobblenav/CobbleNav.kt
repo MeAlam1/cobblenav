@@ -14,6 +14,7 @@ import com.cobblemon.mod.common.api.spawning.detail.PokemonSpawnDetail
 import com.cobblemon.mod.common.api.storage.player.factory.CachedPlayerDataStoreFactory
 import com.cobblemon.mod.common.data.CobblemonDataProvider
 import com.cobblemon.mod.common.platform.events.PlatformEvents
+import com.metacontent.cobblenav.api.contact.NPCProfiles
 import com.metacontent.cobblenav.api.platform.BiomePlatforms
 import com.metacontent.cobblenav.config.CobblenavConfig
 import com.metacontent.cobblenav.config.Config
@@ -33,6 +34,8 @@ import com.metacontent.cobblenav.spawndata.resultdata.PokemonSpawnResultData
 import com.metacontent.cobblenav.spawndata.resultdata.SpawnResultData
 import com.metacontent.cobblenav.spawndata.resultdata.UnknownSpawnResultData
 import com.metacontent.cobblenav.storage.CobblenavDataStoreTypes
+import com.metacontent.cobblenav.storage.ContactPlayerData
+import com.metacontent.cobblenav.storage.adapter.ContactDataNbtBackend
 import com.metacontent.cobblenav.storage.adapter.SpawnDataCatalogueNbtBackend
 import com.metacontent.cobblenav.utils.extensions.registerDirectly
 import net.minecraft.world.entity.npc.VillagerTrades
@@ -59,6 +62,10 @@ object CobbleNav {
 		implementation.injectLootTables()
 
 		CobblemonDataProvider.register(BiomePlatforms, true)
+		CobblemonDataProvider.register(NPCProfiles, true)
+
+		CobblemonEvents.BATTLE_VICTORY.subscribe { ContactPlayerData.onBattleVictory(it) }
+		CobblenavMoLang.init()
 		RequestLimiter.init()
 
 		CobblenavEvents.FISH_TRAVEL_STARTED.subscribe { event ->
@@ -86,6 +93,17 @@ object CobbleNav {
 			manager.setFactory(spawnDataNbtFactory, CobblenavDataStoreTypes.SPAWN_DATA)
 			manager.saveTasks[CobblenavDataStoreTypes.SPAWN_DATA] = ScheduledTask.Builder()
 				.execute { manager.saveAllOfOneType(CobblenavDataStoreTypes.SPAWN_DATA) }
+				.delay(30f)
+				.interval(120f)
+				.infiniteIterations()
+				.tracker(ServerTaskTracker)
+				.build()
+
+			val contactNbtFactory = CachedPlayerDataStoreFactory(ContactDataNbtBackend())
+			contactNbtFactory.setup(server)
+			manager.setFactory(contactNbtFactory, CobblenavDataStoreTypes.CONTACTS)
+			manager.saveTasks[CobblenavDataStoreTypes.CONTACTS] = ScheduledTask.Builder()
+				.execute { manager.saveAllOfOneType(CobblenavDataStoreTypes.CONTACTS) }
 				.delay(30f)
 				.interval(120f)
 				.infiniteIterations()

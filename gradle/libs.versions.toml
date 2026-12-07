@@ -55,7 +55,7 @@ formatting = [ "spotless-gradle"]
 
 # Common
 common = ["cobblemon"]
-common-compileOnly = []
+common-compileOnly = ["fabric-cobblemon"]
 common-runtimeOnly = []
 
 # Fabric

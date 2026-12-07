@@ -5,6 +5,7 @@ import com.cobblemon.mod.common.api.storage.player.PlayerInstancedDataStoreManag
 import com.metacontent.cobblenav.item.Fishingnav
 import com.metacontent.cobblenav.item.Pokenav
 import com.metacontent.cobblenav.storage.CobblenavDataStoreTypes
+import com.metacontent.cobblenav.storage.ContactPlayerData
 import com.metacontent.cobblenav.storage.SpawnDataCatalogue
 import net.minecraft.server.level.ServerPlayer
 import java.util.*
@@ -19,3 +20,8 @@ fun ServerPlayer.spawnCatalogue() = Cobblemon.playerDataManager.getSpawnDataCata
 fun ServerPlayer.hasPokenav(): Boolean = inventory.contains { it.item is Pokenav }
 
 fun ServerPlayer.hasFishingnav(): Boolean = inventory.contains { it.item is Fishingnav }
+
+fun PlayerInstancedDataStoreManager.getContactData(playerId: UUID): ContactPlayerData =
+	get(playerId, CobblenavDataStoreTypes.CONTACTS) as ContactPlayerData
+
+fun PlayerInstancedDataStoreManager.getContactData(player: ServerPlayer): ContactPlayerData = getContactData(player.uuid)
