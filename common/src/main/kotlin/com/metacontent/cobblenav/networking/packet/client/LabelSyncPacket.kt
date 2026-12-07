@@ -8,6 +8,7 @@ import com.cobblemon.mod.common.util.writeIdentifier
 import com.cobblemon.mod.common.util.writeString
 import com.metacontent.cobblenav.CobbleNav
 import com.metacontent.cobblenav.utils.cobblenavResource
+import io.netty.buffer.Unpooled
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.resources.ResourceLocation
 
@@ -37,11 +38,17 @@ class LabelSyncPacket(speciesToLabels: Collection<Pair<ResourceLocation, HashSet
 	}
 
 	override fun encodeEntry(buffer: RegistryFriendlyByteBuf, entry: Pair<ResourceLocation, HashSet<String>>) {
+		val scratch = RegistryFriendlyByteBuf(Unpooled.buffer(), buffer.registryAccess())
 		try {
-			buffer.writeIdentifier(entry.first)
-			buffer.writeCollection(entry.second) { byteBuf, s -> byteBuf.writeString(s) }
+			scratch.writeIdentifier(entry.first)
+			scratch.writeCollection(entry.second) { byteBuf, s -> byteBuf.writeString(s) }
+			buffer.writeBytes(scratch)
 		} catch (e: Exception) {
-			CobbleNav.LOGGER.error(e.message, e)
+			CobbleNav.LOGGER.error("Could not encode labels of ${entry.first}", e)
+			buffer.writeIdentifier(entry.first)
+			buffer.writeCollection(emptyList<String>()) { byteBuf, s -> byteBuf.writeString(s) }
+		} finally {
+			scratch.release()
 		}
 	}
 }

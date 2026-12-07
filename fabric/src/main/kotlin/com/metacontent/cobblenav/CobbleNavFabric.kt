@@ -1,5 +1,6 @@
 package com.metacontent.cobblenav
 
+import net.fabricmc.loader.api.FabricLoader
 import com.metacontent.cobblenav.utils.I18nUtil.itemGroup
 import com.metacontent.cobblenav.utils.cobblenavResource
 import com.mojang.brigadier.arguments.ArgumentType
@@ -20,6 +21,9 @@ class CobbleNavFabric :
 	ModInitializer,
 	CobbleNavImplementation {
 	override val networkManager = CobblenavFabricNetworkManager
+	override val modVersion: String by lazy {
+		FabricLoader.getInstance().getModContainer(CobbleNav.MOD_ID).map { it.metadata.version.friendlyString }.orElse("unknown")
+	}
 
 	override fun onInitialize() {
 		CobbleNav.init(this)

@@ -9,6 +9,8 @@ import kotlin.reflect.KClass
 interface CobbleNavImplementation {
 	val networkManager: NetworkManager
 
+	val modVersion: String
+
 	fun registerItems()
 
 	fun registerCommands()

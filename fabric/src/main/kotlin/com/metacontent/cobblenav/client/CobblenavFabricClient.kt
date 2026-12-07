@@ -28,9 +28,10 @@ class CobblenavFabricClient :
 				profilerFiller2: ProfilerFiller,
 				executor: Executor,
 				executor2: Executor,
-			): CompletableFuture<Void> = preparationBarrier.wait(Unit.INSTANCE).thenRun {
-				CobblenavClient.reloadAssets(resourceManager)
-			}
+			): CompletableFuture<Void> = preparationBarrier.wait(Unit.INSTANCE).thenRunAsync(
+				{ CobblenavClient.reloadAssets(resourceManager) },
+				executor2,
+			)
 
 			override fun getFabricId() = cobblenavResource("cobblenav_assets")
 		})

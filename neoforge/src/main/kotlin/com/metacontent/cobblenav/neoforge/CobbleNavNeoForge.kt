@@ -1,5 +1,6 @@
 package com.metacontent.cobblenav.neoforge
 
+import net.neoforged.fml.ModList
 import com.metacontent.cobblenav.CobbleNav
 import com.metacontent.cobblenav.CobbleNavCommands
 import com.metacontent.cobblenav.CobbleNavImplementation
@@ -33,6 +34,9 @@ import kotlin.reflect.KClass
 class CobbleNavNeoForge : CobbleNavImplementation {
 	private val commandArgumentTypes = DeferredRegister.create(Registries.COMMAND_ARGUMENT_TYPE, CobbleNav.MOD_ID)
 	override val networkManager = CobblenavNeoForgeNetworkManager
+	override val modVersion: String by lazy {
+		ModList.get().getModContainerById(CobbleNav.MOD_ID).map { it.modInfo.version.toString() }.orElse("unknown")
+	}
 
 	init {
 		with(MOD_BUS) {

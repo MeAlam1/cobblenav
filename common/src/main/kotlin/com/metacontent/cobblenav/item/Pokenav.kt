@@ -2,14 +2,11 @@ package com.metacontent.cobblenav.item
 
 import com.cobblemon.mod.common.block.entity.PokeSnackBlockEntity
 import com.cobblemon.mod.common.util.raycast
-import com.metacontent.cobblenav.client.gui.pokenav.FishingnavScreen
-import com.metacontent.cobblenav.client.gui.pokenav.PokenavScreen
 import com.metacontent.cobblenav.networking.packet.client.OpenPokenavPacket
 import com.metacontent.cobblenav.os.PokenavOS
 import com.metacontent.cobblenav.utils.I18nUtil.item
 import com.metacontent.cobblenav.utils.cobblenavResource
 import net.minecraft.ChatFormatting
-import net.minecraft.client.Minecraft
 import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.InteractionHand
@@ -69,7 +66,4 @@ class Pokenav(private val model: PokenavModelType) :
 		list.add(item("pokenav_item.${model.modelName}").withStyle(ChatFormatting.GRAY))
 	}
 
-	override fun isOpened(stack: ItemStack) = Minecraft.getInstance().screen.let {
-		it is PokenavScreen && it !is FishingnavScreen
-	}
 }

@@ -17,6 +17,7 @@ class PokenavOS(
 		buffer.writeBoolean(canUseLocation)
 		buffer.writeBoolean(canUseContacts)
 		buffer.writeBoolean(canUseMap)
+		buffer.writeBoolean(canUseFishingAid)
 	}
 
 	companion object {
@@ -25,6 +26,7 @@ class PokenavOS(
 			canUseLocation = buffer.readBoolean(),
 			canUseContacts = buffer.readBoolean(),
 			canUseMap = buffer.readBoolean(),
+			canUseFishingAid = buffer.readBoolean(),
 		)
 	}
 }

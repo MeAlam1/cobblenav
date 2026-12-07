@@ -18,6 +18,7 @@ object PokenavSignalManager {
 	const val BASE_SHAKE_FREQUENCY = 16f
 	const val BASE_SHAKE_DURATION = 10f
 	const val WAIT_DURATION = 10f
+	const val MAX_QUEUED_SIGNALS = 1
 
 	val SPAWN_CATALOGUED_SIGNAL = Signal(itemClass = Pokenav::class.java, duration = 10f)
 	val POKEMON_APPEARED_SIGNAL = Signal(itemClass = Pokefinder::class.java, duration = 5f)
@@ -39,7 +40,8 @@ object PokenavSignalManager {
 	}
 
 	fun add(signal: Signal) {
-		queues.getOrPut(signal.itemClass) { ArrayDeque() }.add(signal)
+		val queue = queues.getOrPut(signal.itemClass) { ArrayDeque() }
+		if (queue.size < MAX_QUEUED_SIGNALS) queue.add(signal)
 	}
 
 	@JvmStatic

@@ -13,6 +13,7 @@ object CobbleNavLootInjector {
 	private val injectableTables =
 		setOf(
 			BuiltInLootTables.FISHING_TREASURE.location(),
+			BuiltInLootTables.ANCIENT_CITY.location(),
 		)
 
 	fun inject(id: ResourceLocation, consumer: (LootPool.Builder) -> Unit) {

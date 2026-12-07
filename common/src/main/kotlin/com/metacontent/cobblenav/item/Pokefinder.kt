@@ -1,8 +1,7 @@
 package com.metacontent.cobblenav.item
 
-import com.metacontent.cobblenav.client.gui.pokefinder.PokefinderScreen
 import com.metacontent.cobblenav.utils.cobblenavResource
-import net.minecraft.client.Minecraft
+import com.metacontent.cobblenav.ClientBridge
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.InteractionResultHolder
 import net.minecraft.world.entity.player.Player
@@ -32,12 +31,10 @@ class Pokefinder(color: String) :
 			return InteractionResultHolder.pass(player.getItemInHand(interactionHand))
 		}
 		if (level.isClientSide()) {
-			Minecraft.getInstance().setScreen(PokefinderScreen())
+			ClientBridge.openPokefinderScreen()
 		}
 		return InteractionResultHolder.sidedSuccess(player.getItemInHand(interactionHand), false)
 	}
 
 	override fun getDescriptionId(): String = TRANSLATION_KEY
-
-	override fun isOpened(stack: ItemStack) = Minecraft.getInstance().screen is PokefinderScreen
 }

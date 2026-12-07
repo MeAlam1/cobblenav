@@ -93,6 +93,8 @@ class LocationScreen(
 			onSortingChange()
 		}
 	private lateinit var biome: String
+	private var searchAreaWidth = 128.0
+	private var searchAreaHeight = 128.0
 	var loading = false
 	private val timer = Timer(LOADING_LOOP_DURATION, true)
 	private val frameAmount: Int = ANIMATION_SHEET_WIDTH / FRAME_WIDTH
@@ -242,8 +244,14 @@ class LocationScreen(
 		).also { addBlockableWidget(it) }
 	}
 
-	fun receiveInitData(buckets: List<String>, biome: String) {
+	fun receiveInitData(buckets: List<String>, biome: String, searchAreaWidth: Double, searchAreaHeight: Double) {
+		this.searchAreaWidth = searchAreaWidth
+		this.searchAreaHeight = searchAreaHeight
 		this.buckets = buckets
+		if (buckets.isEmpty()) {
+			loading = false
+			return
+		}
 		this.bucketIndex = CobblenavClient.pokenavSettings?.preferences?.bucketIndex ?: 0
 		bucketSelector =
 			BucketSelectorWidget(
@@ -411,11 +419,12 @@ class LocationScreen(
 						PokemonEntity::class.java,
 						AABB.ofSize(
 							player.position(),
-							128.0,
-							128.0,
-							128.0,
+							searchAreaWidth,
+							searchAreaHeight,
+							searchAreaWidth,
 						),
-					).groupBy { it.pokemon.form.showdownId() }
+					) { it.ownerUUID == null }
+					.groupBy { it.pokemon.form.showdownId() }
 					.mapValues { it.value.map(Entity::getId) }
 			} ?: emptyMap()
 		tableView.applyToAll { item ->

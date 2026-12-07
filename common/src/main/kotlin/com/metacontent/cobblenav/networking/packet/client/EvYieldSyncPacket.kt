@@ -13,6 +13,7 @@ import com.metacontent.cobblenav.CobbleNav
 import com.metacontent.cobblenav.utils.cobblenavResource
 import com.metacontent.cobblenav.utils.extensions.getEvYield
 import com.metacontent.cobblenav.utils.extensions.setEvYield
+import io.netty.buffer.Unpooled
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.resources.ResourceLocation
 
@@ -46,10 +47,15 @@ class EvYieldSyncPacket(evYieldData: Collection<EvYieldDataEntry>) : DataRegistr
 	}
 
 	override fun encodeEntry(buffer: RegistryFriendlyByteBuf, entry: EvYieldDataEntry) {
+		val scratch = RegistryFriendlyByteBuf(Unpooled.buffer(), buffer.registryAccess())
 		try {
-			entry.encode(buffer)
+			entry.encode(scratch)
+			buffer.writeBytes(scratch)
 		} catch (e: Exception) {
-			CobbleNav.LOGGER.error(e.message, e)
+			CobbleNav.LOGGER.error("Could not encode EV yield of ${entry.speciesId}", e)
+			EvYieldDataEntry(entry.speciesId, emptyMap(), emptyMap()).encode(buffer)
+		} finally {
+			scratch.release()
 		}
 	}
 }

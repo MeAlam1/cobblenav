@@ -75,7 +75,7 @@ public abstract class ItemRendererMixin {
 		Item item = stack.getItem();
 		ResourceLocation modelId = null;
 
-		if (item instanceof OpenableItem openable && openable.isOpened(stack)) {
+		if (item instanceof OpenableItem openable && CobblenavClient.INSTANCE.isOpened(item)) {
 			modelId = openable.getOpenedModel(stack, renderMode);
 		} else if (item instanceof FlickeringItem flickering && PokenavSignalManager.hasSignal(stack)) {
 			modelId = flickering.getFlickeringModel(stack, renderMode);

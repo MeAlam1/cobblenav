@@ -23,17 +23,19 @@ abstract class Config<T : Config<T>> {
 			val configFile = File("$PATH/${default.fileName}")
 			configFile.parentFile.mkdirs()
 
-			val config = runCatching {
-				if (!configFile.exists()) {
-					configFile.createNewFile()
-				}
+			if (!configFile.exists()) {
+				default.applyToLoadedConfig(default)
+				default.save()
+				return default
+			}
 
-				FileReader(configFile).use {
-					GSON.fromJson(it, clazz) ?: default
-				}
-			}.onFailure {
-				CobbleNav.LOGGER.error(it.message, it)
-			}.getOrDefault(default)
+			val config = try {
+				FileReader(configFile).use { GSON.fromJson(it, clazz) } ?: default
+			} catch (e: Exception) {
+				CobbleNav.LOGGER.error("Could not read ${configFile.path}, using default values without overwriting the file", e)
+				default.applyToLoadedConfig(default)
+				return default
+			}
 
 			config.applyToLoadedConfig(default)
 			config.save()

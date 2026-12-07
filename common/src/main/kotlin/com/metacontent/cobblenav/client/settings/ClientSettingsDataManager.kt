@@ -27,10 +27,7 @@ object ClientSettingsDataManager {
 	fun <T : Settings<T>> save(settings: T) {
 		val file = File(settings.name.toPath())
 		try {
-			val fileWriter = FileWriter(file)
-			GSON.toJson(settings, fileWriter)
-			fileWriter.flush()
-			fileWriter.close()
+			FileWriter(file).use { GSON.toJson(settings, it) }
 		} catch (e: Exception) {
 			CobbleNav.LOGGER.error(e.message, e)
 		}
@@ -43,8 +40,7 @@ object ClientSettingsDataManager {
 			if (!file.exists()) {
 				file.createNewFile()
 			}
-			val fileReader = FileReader(file)
-			return GSON.fromJson(fileReader, clazz) ?: clazz.getConstructor().newInstance()
+			return FileReader(file).use { GSON.fromJson(it, clazz) } ?: clazz.getConstructor().newInstance()
 		} catch (e: Exception) {
 			CobbleNav.LOGGER.error(e.message, e)
 			return clazz.getConstructor().newInstance()
