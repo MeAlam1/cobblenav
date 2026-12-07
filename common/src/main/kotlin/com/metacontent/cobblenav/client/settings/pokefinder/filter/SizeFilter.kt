@@ -4,6 +4,8 @@ import com.cobblemon.mod.common.entity.pokemon.PokemonEntity
 import com.cobblemon.mod.common.pokemon.Pokemon
 import com.metacontent.cobblenav.client.CobblenavClient
 import com.metacontent.cobblenav.utils.cobblenavResource
+import com.metacontent.cobblenav.utils.I18nUtil.label
+import net.minecraft.network.chat.Component
 import net.minecraft.resources.ResourceLocation
 
 /**
@@ -80,4 +82,17 @@ class SizeFilter(private var value: String = "") : EditableTextFilter() {
 	}
 
 	override fun asString(): String = value
+
+	private fun tokens(): List<String> = value.split(",").map(String::trim).filter(String::isNotEmpty)
+
+	fun hasToken(token: String): Boolean = token in tokens()
+
+	fun toggleToken(token: String) {
+		val tokens = tokens()
+		update((if (token in tokens) tokens - token else tokens + token).joinToString(", "))
+	}
+
+	override fun describe(): Component = label("pokefinder.chip.size", value)
+
+	override fun chips(): List<FilterChip> = tokens().map { token -> FilterChip(label("pokefinder.chip.size", token)) { toggleToken(token) } }
 }

@@ -2,11 +2,13 @@ package com.metacontent.cobblenav.client.gui.widget
 
 import com.cobblemon.mod.common.api.gui.blitk
 import com.cobblemon.mod.common.client.gui.summary.widgets.SoundlessWidget
+import com.metacontent.cobblenav.utils.extensions.fillWithOutline
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.gui.components.EditBox
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.ResourceLocation
+import net.minecraft.util.FastColor
 
 class TextFieldWidget(
 	x: Int,
@@ -19,9 +21,16 @@ class TextFieldWidget(
 	lineY: Int = y + (lineHeight - Minecraft.getInstance().font.lineHeight) / 2 + 1,
 	default: String = "",
 	textColor: Int = 0xffffff,
-	private val textureSheet: ResourceLocation,
+	private val textureSheet: ResourceLocation? = null,
+	private val outlineColor: () -> Int = { OUTLINE },
 	private val onChange: (String) -> Unit,
 ) : SoundlessWidget(x, y, width, height, Component.literal(default)) {
+	companion object {
+		val FILL = FastColor.ARGB32.color(90, 0, 0, 0)
+		val FILL_FOCUSED = FastColor.ARGB32.color(150, 0, 0, 0)
+		val OUTLINE = FastColor.ARGB32.color(120, 255, 255, 255)
+	}
+
 	private val editBox: EditBox =
 		EditBox(
 			Minecraft.getInstance().font,
@@ -46,6 +55,11 @@ class TextFieldWidget(
 		}
 
 	override fun renderWidget(guiGraphics: GuiGraphics, i: Int, j: Int, f: Float) {
+		if (textureSheet == null) {
+			guiGraphics.fillWithOutline(x, y, x + width, y + height, if (isFocused) FILL_FOCUSED else FILL, outlineColor())
+			editBox.renderWidget(guiGraphics, i, j, f)
+			return
+		}
 		blitk(
 			matrixStack = guiGraphics.pose(),
 			texture = textureSheet,

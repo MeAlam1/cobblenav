@@ -10,7 +10,6 @@
   "gui.cobblenav.client_config.option.screen_scale": "画面スケール",
   "gui.cobblenav.client_config.option.enable_blur_effect": "ブラー効果を有効化",
   "gui.cobblenav.client_config.option.send_error_messages_to_chat": "エラーメッセージをチャットに送信",
-  "gui.cobblenav.client_config.option.pokefinder_screen_scale": "ポケファインダー 画面スケール",
   "gui.cobblenav.client_config.option.pokefinder_overlay_scale": "ポケファインダー オーバーレイ倍率",
   "gui.cobblenav.client_config.option.pokefinder_overlay_offset_x": "ポケファインダー オーバーレイオフセット X",
   "gui.cobblenav.client_config.option.pokefinder_overlay_offset_y": "ポケファインダー オーバーレイオフセット Y",

@@ -21,6 +21,12 @@ class PokefinderSettings : Settings<PokefinderSettings>() {
 			field = value
 		}
 
+	var nearbyOnly = false
+		set(value) {
+			if (field != value) changed = true
+			field = value
+		}
+
 	fun getFilters(): List<RadarFilter> = filters.toList()
 
 	fun addFilter(filter: RadarFilter) {
@@ -31,6 +37,18 @@ class PokefinderSettings : Settings<PokefinderSettings>() {
 	fun removeFilter(filter: RadarFilter) {
 		changed = true
 		filters.remove(filter)
+	}
+
+	fun <T : RadarFilter> find(filterClass: Class<T>): T? = filters.firstNotNullOfOrNull { filterClass.takeIf { c -> c.isInstance(it) }?.cast(it) }
+
+	fun <T : RadarFilter> getOrAdd(filterClass: Class<T>, create: () -> T): T = find(filterClass) ?: create().also(::addFilter)
+
+	fun <T : RadarFilter> toggleFlag(filterClass: Class<T>, create: () -> T) {
+		find(filterClass)?.let(::removeFilter) ?: addFilter(create())
+	}
+
+	fun pruneInactive() {
+		if (filters.removeIf { !it.isActive() }) changed = true
 	}
 
 	fun clearFilters() {

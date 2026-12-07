@@ -7,7 +7,6 @@ class ClientCobblenavConfig : Config<ClientCobblenavConfig>() {
 	var screenScale = 1f
 	var enableBlurEffect = true
 	var sendErrorMessagesToChat = true
-	var pokefinderScreenScale = 1f
 	var pokefinderOverlayScale = 1f
 	var pokefinderOverlayOffsetX = 10
 	var pokefinderOverlayOffsetY = 10
@@ -30,7 +29,6 @@ class ClientCobblenavConfig : Config<ClientCobblenavConfig>() {
 			{ sendErrorMessagesToChat = it },
 			true,
 		),
-		ConfigOption.FloatOption("pokefinder_screen_scale", { pokefinderScreenScale }, { pokefinderScreenScale = it }, 1f),
 		ConfigOption.FloatOption("pokefinder_overlay_scale", { pokefinderOverlayScale }, { pokefinderOverlayScale = it }, 1f),
 		ConfigOption.IntOption(
 			"pokefinder_overlay_offset_x",
