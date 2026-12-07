@@ -1,6 +1,5 @@
 package com.metacontent.cobblenav
 
-import net.fabricmc.loader.api.FabricLoader
 import com.metacontent.cobblenav.utils.I18nUtil.itemGroup
 import com.metacontent.cobblenav.utils.cobblenavResource
 import com.mojang.brigadier.arguments.ArgumentType
@@ -10,6 +9,7 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents
 import net.fabricmc.fabric.api.`object`.builder.v1.trade.TradeOfferHelper
+import net.fabricmc.loader.api.FabricLoader
 import net.minecraft.commands.synchronization.ArgumentTypeInfo
 import net.minecraft.core.Registry.register
 import net.minecraft.core.registries.BuiltInRegistries

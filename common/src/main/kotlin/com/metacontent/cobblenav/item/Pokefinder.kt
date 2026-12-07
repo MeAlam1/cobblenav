@@ -1,7 +1,7 @@
 package com.metacontent.cobblenav.item
 
-import com.metacontent.cobblenav.utils.cobblenavResource
 import com.metacontent.cobblenav.ClientBridge
+import com.metacontent.cobblenav.utils.cobblenavResource
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.InteractionResultHolder
 import net.minecraft.world.entity.player.Player

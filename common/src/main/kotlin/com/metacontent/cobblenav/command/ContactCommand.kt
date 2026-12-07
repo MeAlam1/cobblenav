@@ -1,10 +1,10 @@
 package com.metacontent.cobblenav.command
 
+import com.cobblemon.mod.common.Cobblemon
 import com.cobblemon.mod.common.api.permission.CobblemonPermissions
 import com.cobblemon.mod.common.util.permission
 import com.metacontent.cobblenav.storage.ContactPlayerData
 import com.metacontent.cobblenav.utils.extensions.getContactData
-import com.cobblemon.mod.common.Cobblemon
 import com.mojang.brigadier.Command
 import com.mojang.brigadier.arguments.StringArgumentType
 import com.mojang.brigadier.builder.ArgumentBuilder

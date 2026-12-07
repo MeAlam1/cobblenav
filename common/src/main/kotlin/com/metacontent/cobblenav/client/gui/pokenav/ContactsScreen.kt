@@ -131,8 +131,7 @@ class ContactsScreen(
 		drawScaledText(guiGraphics, text = mutable, x = drawX, y = y, colour = color, shadow = true)
 	}
 
-	private inner class ContactEntry(val contact: PokenavContact) :
-		PokenavButton(0, 0, LIST_WIDTH - 4, ENTRY_HEIGHT, Component.literal(contact.name), false, { selected = contact }) {
+	private inner class ContactEntry(val contact: PokenavContact) : PokenavButton(0, 0, LIST_WIDTH - 4, ENTRY_HEIGHT, Component.literal(contact.name), false, { selected = contact }) {
 		override fun renderWidget(guiGraphics: GuiGraphics, mouseX: Int, mouseY: Int, delta: Float) {
 			if (selected?.id == contact.id || isHovered(mouseX, mouseY)) {
 				guiGraphics.fill(x, y, x + width, y + height, SELECTED_COLOR)

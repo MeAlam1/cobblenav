@@ -1,6 +1,5 @@
 package com.metacontent.cobblenav.neoforge
 
-import net.neoforged.fml.ModList
 import com.metacontent.cobblenav.CobbleNav
 import com.metacontent.cobblenav.CobbleNavCommands
 import com.metacontent.cobblenav.CobbleNavImplementation
@@ -19,6 +18,7 @@ import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.item.CreativeModeTab
 import net.minecraft.world.item.ItemStack
 import net.neoforged.api.distmarker.Dist
+import net.neoforged.fml.ModList
 import net.neoforged.fml.common.Mod
 import net.neoforged.fml.loading.FMLEnvironment
 import net.neoforged.neoforge.common.NeoForge
